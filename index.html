@@ -6,7 +6,6 @@
 <title>송교수의 맛집기행 in Wonju</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -20,23 +19,16 @@ body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:var
 #app{max-width:720px; margin:0 auto; padding:0 16px 60px;}
 
 /* ---------- 스플래시 ---------- */
-#splash{position:fixed; inset:0; z-index:200; background:var(--sky); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:opacity .5s ease;}
+#splash{position:fixed; inset:0; z-index:200; background:var(--sky); display:flex; align-items:center; justify-content:center; transition:opacity .5s ease;}
 #splash.hide{opacity:0; pointer-events:none;}
 .sp-wrap{text-align:center; color:#fff; padding:24px; animation:spIn .7s ease both;}
 @keyframes spIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
 .sp-small{font-family:'Do Hyeon',sans-serif; font-size:15px; letter-spacing:6px; opacity:.9;}
 .sp-title1{font-family:'Jua',sans-serif; font-size:34px; margin-top:10px; animation:spUp .6s .15s ease both;}
-.sp-title2{font-family:'Jua',sans-serif; font-size:64px; line-height:1.1; text-shadow:0 3px 0 rgba(0,0,0,.12); animation:spUp .6s .3s ease both;}
+.sp-title2{font-family:'Jua',sans-serif; font-size:64px; line-height:1.1; animation:spUp .6s .3s ease both;}
 @keyframes spUp{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:none;}}
 .sp-en{display:inline-block; margin-top:12px; font-family:'Do Hyeon',sans-serif; font-size:20px; letter-spacing:3px; background:#fff; color:var(--wood); padding:2px 16px 4px; animation:spUp .6s .45s ease both;}
-.sp-sub{margin-top:18px; font-size:13px; opacity:.92; animation:spUp .6s .6s ease both;}
-.sp-route{margin:22px auto 0; display:block; animation:spUp .6s .7s ease both;}
-.sp-route path{stroke-dasharray:6 7; animation:spDash 1.2s linear infinite;}
-@keyframes spDash{to{stroke-dashoffset:-26;}}
-.sp-pin{animation:spBounce 1.4s ease-in-out infinite;}
-@keyframes spBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
 .sp-cloud{position:absolute; opacity:.9;}
-.sp-hint{position:absolute; bottom:26px; left:0; right:0; text-align:center; font-size:12px; color:#fff; opacity:.75;}
 
 /* ---------- 헤더 (포스터형) ---------- */
 header.poster{background:var(--sky); color:#fff; margin:0 -16px; padding:26px 20px 22px; text-align:center;}
@@ -83,6 +75,18 @@ input[type=file]{display:none;}
 label.chk{display:flex; align-items:center; gap:8px; font-size:13px; margin:10px 0;}
 #addFab{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:688px;}
 .legend{display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:8px;}
+
+.sp-loader{width:92px;height:3px;margin:22px auto 0;background:#bfe0e8;overflow:hidden}
+.sp-loader::before{content:"";display:block;height:100%;width:35%;background:#fff;animation:loading .85s ease-in-out infinite alternate}
+@keyframes loading{to{transform:translateX(186%)}}
+body{background:#eef5ee}#app{position:relative;background:#59b4d0;padding:0;min-height:100svh;max-width:680px;display:flex;flex-direction:column;justify-content:center}
+#btnSettings{position:absolute;top:14px;right:14px;z-index:1;background:#f7fcf3;color:#244b45;min-height:44px;border:1px solid #426f56}
+.mapFrame{margin:48px 0 0}#map{display:block;width:100%;height:auto;max-height:calc(100svh - 155px);min-height:260px;border:0;background:none;overflow:hidden}
+.place-labels{font:700 14px sans-serif;fill:#244d32;paint-order:stroke;stroke:#daebad;stroke-width:3px;text-anchor:middle;pointer-events:none}
+.mapCredit{text-align:right;margin:0 15px;font-size:10px;color:#173f45}.mapCredit a{color:inherit}
+.mainAction{padding:10px 18px 23px}.mainAction button{width:100%;min-height:52px;background:#984a2c;border-color:#753b25}
+#addFab{position:static;transform:none;width:auto;margin:0 0 14px}.sheet{max-height:88dvh}.sheet:focus{outline:none}.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.panelHead h2{margin:0}.panelHead button{min-height:40px}.map-target{cursor:pointer}.map-target:focus-visible .tapFace{stroke:#102d29;stroke-width:3}.nearChoice{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #ddd;border-radius:0}.rowclick button{padding:5px 0;border:0;text-align:left;background:transparent}.field input,.field select,.field textarea{font-size:16px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -96,41 +100,26 @@ label.chk{display:flex; align-items:center; gap:8px; font-size:13px; margin:10px
     <div class="sp-title1">송교수의</div>
     <div class="sp-title2">맛집기행</div>
     <div><span class="sp-en">in Wonju</span></div>
-    <div class="sp-sub">원주 지도 위에 기록된 41곳의 점심, 오늘의 한 끼는 무엇일까요</div>
-    <svg class="sp-route" width="260" height="60" viewBox="0 0 260 60">
-      <path d="M10 50 C 70 50, 70 14, 130 14 S 200 46, 250 30" fill="none" stroke="#fff" stroke-width="3"/>
-      <circle cx="10" cy="50" r="4" fill="#fff"/>
-      <g class="sp-pin" transform="translate(130,4)">
-        <path d="M0 12 C -7 2 -5 -6 0 -6 S 7 2 0 12z" fill="#DE3826"/>
-        <circle cx="0" cy="0" r="2.6" fill="#fff"/>
-      </g>
-    </svg>
+    <div class="sp-loader" role="status" aria-label="불러오는 중"></div>
   </div>
-  <div class="sp-hint">아무 곳이나 눌러 시작하기</div>
 </div>
 
-<div id="app">
-  <header class="poster">
-    <div class="small">평일 점심 기록 2026</div>
-    <h1>송교수의 맛집기행<span class="en">in Wonju</span></h1>
-    <p class="sub" id="statLine"></p>
-  </header>
-
-  <section id="secPick">
-    <h2><span class="bar"></span>오늘의 점심</h2>
-    <div class="chips" id="pickChips"></div>
-    <button class="primary" id="btnPick" style="width:100%;">오늘의 점심 정하기</button>
-    <p class="note">기타(카페·패스트푸드)는 뽑기 후보에서 제외됩니다.</p>
-    <div id="pickResult" style="display:none;"></div>
-  </section>
-
-  <section id="secMap">
-    <h2><span class="bar"></span>원주 맛집 지도</h2>
-    <div id="map"></div>
-    <div id="mapFallback"></div>
-    <div class="legend" id="legend"></div>
-  </section>
-
+<main id="app" aria-label="송교수의 맛집기행 in Wonju">
+<button type="button" id="btnSettings" aria-haspopup="dialog">설정</button>
+<figure class="mapFrame"><svg id="map" viewBox="0 0 500 508" role="group" aria-label="원주시 그림지도와 방문 식당">
+<title>원주 맛집 지도</title><defs><clipPath id="cityClip"><path d="M92.6,113.1 L83.0,137.7 L84.0,149.5 L73.3,161.3 L66.9,179.4 L64.8,195.5 L52.1,196.9 L51.9,243.7 L44.4,294.0 L45.5,330.4 L39.1,344.4 L38.0,354.0 L42.3,365.8 L46.6,372.2 L41.9,374.6 L47.6,414.0 L50.8,423.7 L62.6,445.2 L72.3,454.8 L86.2,457.0 L100.1,454.8 L121.5,446.2 L129.0,445.2 L150.4,430.1 L168.6,437.7 L171.8,444.1 L184.7,446.2 L190.0,426.9 L208.2,420.5 L210.4,413.0 L206.1,394.7 L213.6,386.2 L211.5,380.8 L202.9,375.4 L197.5,366.9 L199.7,359.4 L210.4,350.8 L225.4,345.4 L233.9,337.9 L240.4,329.3 L251.1,328.3 L263.9,331.5 L274.6,341.1 L281.1,351.9 L282.1,361.5 L291.8,372.2 L296.0,385.1 L296.0,402.3 L335.7,402.3 L346.4,399.0 L366.7,385.1 L376.3,372.2 L382.8,360.4 L393.5,357.2 L405.3,366.9 L410.6,375.4 L422.4,375.4 L429.9,365.8 L430.9,354.0 L436.3,344.4 L454.5,334.7 L458.8,311.1 L462.0,303.6 L456.6,294.0 L447.0,284.3 L438.4,283.3 L430.9,287.6 L425.6,299.3 L411.7,307.9 L386.0,312.2 L369.9,296.1 L367.8,276.9 L346.4,274.7 L324.9,268.3 L313.2,261.9 L310.0,245.8 L310.0,225.5 L307.8,212.6 L315.3,203.0 L331.4,200.8 L337.8,193.4 L336.7,164.5 L338.9,159.1 L349.6,146.3 L335.7,129.2 L321.7,120.6 L315.3,114.2 L307.8,111.0 L290.7,108.9 L270.3,109.9 L254.3,98.2 L223.2,102.5 L216.8,92.8 L213.6,77.9 L214.7,57.6 L201.8,49.0 L194.3,53.3 L187.9,61.8 L182.5,81.1 L176.1,91.8 L154.7,97.1 L150.4,102.5 L147.2,117.4 L149.4,147.4 L148.3,159.1 L134.4,175.2 L120.4,132.4 L114.0,123.8 L92.6,113.1 Z"/></clipPath></defs><path d="M92.6,113.1 L83.0,137.7 L84.0,149.5 L73.3,161.3 L66.9,179.4 L64.8,195.5 L52.1,196.9 L51.9,243.7 L44.4,294.0 L45.5,330.4 L39.1,344.4 L38.0,354.0 L42.3,365.8 L46.6,372.2 L41.9,374.6 L47.6,414.0 L50.8,423.7 L62.6,445.2 L72.3,454.8 L86.2,457.0 L100.1,454.8 L121.5,446.2 L129.0,445.2 L150.4,430.1 L168.6,437.7 L171.8,444.1 L184.7,446.2 L190.0,426.9 L208.2,420.5 L210.4,413.0 L206.1,394.7 L213.6,386.2 L211.5,380.8 L202.9,375.4 L197.5,366.9 L199.7,359.4 L210.4,350.8 L225.4,345.4 L233.9,337.9 L240.4,329.3 L251.1,328.3 L263.9,331.5 L274.6,341.1 L281.1,351.9 L282.1,361.5 L291.8,372.2 L296.0,385.1 L296.0,402.3 L335.7,402.3 L346.4,399.0 L366.7,385.1 L376.3,372.2 L382.8,360.4 L393.5,357.2 L405.3,366.9 L410.6,375.4 L422.4,375.4 L429.9,365.8 L430.9,354.0 L436.3,344.4 L454.5,334.7 L458.8,311.1 L462.0,303.6 L456.6,294.0 L447.0,284.3 L438.4,283.3 L430.9,287.6 L425.6,299.3 L411.7,307.9 L386.0,312.2 L369.9,296.1 L367.8,276.9 L346.4,274.7 L324.9,268.3 L313.2,261.9 L310.0,245.8 L310.0,225.5 L307.8,212.6 L315.3,203.0 L331.4,200.8 L337.8,193.4 L336.7,164.5 L338.9,159.1 L349.6,146.3 L335.7,129.2 L321.7,120.6 L315.3,114.2 L307.8,111.0 L290.7,108.9 L270.3,109.9 L254.3,98.2 L223.2,102.5 L216.8,92.8 L213.6,77.9 L214.7,57.6 L201.8,49.0 L194.3,53.3 L187.9,61.8 L182.5,81.1 L176.1,91.8 L154.7,97.1 L150.4,102.5 L147.2,117.4 L149.4,147.4 L148.3,159.1 L134.4,175.2 L120.4,132.4 L114.0,123.8 L92.6,113.1 Z" fill="#a7c976"/>
+<g clip-path="url(#cityClip)" aria-hidden="true"><path d="M-10 76Q94 194 178 93T373 50T560 30V-20H-20Z" fill="#83ae68"/><path d="M-5 395Q80 290 165 375T333 374T530 260V530H-5Z" fill="#82ae61"/><path d="M510 12Q370 130 424 226T375 424L480 535H520Z" fill="#6c9e63"/><path d="M-30 255Q78 173 149 242T276 265" fill="none" stroke="#c3d991" stroke-width="31"/><g transform="translate(112 239)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(381 239)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(353 169)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(273 456)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(138 430)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(271 438)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(290 118)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(286 295)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(148 428)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(29 32)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(217 324)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(247 60)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(102 431)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(412 143)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(147 380)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(49 248)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(406 419)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(236 340)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(254 42)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(196 301)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(282 380)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(87 357)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(216 36)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(107 404)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(446 70)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(91 439)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(38 257)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(110 307)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(400 200)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(233 273)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(105 120)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(368 44)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(268 468)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(447 145)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(66 424)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(129 131)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(372 436)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(364 411)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(418 484)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(325 398)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(64 87)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(314 268)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(314 448)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(226 127)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(202 99)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(302 234)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(177 211)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(259 281)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(225 187)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(276 222)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(164 38)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(455 72)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(109 392)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(394 278)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(29 276)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(63 306)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(334 408)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(295 138)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(320 336)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(191 309)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(346 82)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(120 367)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(115 345)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(206 451)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(198 202)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(418 330)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(184 150)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(80 111)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(61 441)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(117 422)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(247 216)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(109 374)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(46 371)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(294 485)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(364 148)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(236 108)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(407 327)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(35 477)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(205 276)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(287 217)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(369 151)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(153 108)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(315 60)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(252 437)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(236 421)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(407 272)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g><g transform="translate(57 453)"><path d="M-6 5L0 -7L6 5Z" fill="#477e50"/><path d="M0 4v4" stroke="#79593c" stroke-width="1.5"/></g></g><path d="M92.6,113.1 L83.0,137.7 L84.0,149.5 L73.3,161.3 L66.9,179.4 L64.8,195.5 L52.1,196.9 L51.9,243.7 L44.4,294.0 L45.5,330.4 L39.1,344.4 L38.0,354.0 L42.3,365.8 L46.6,372.2 L41.9,374.6 L47.6,414.0 L50.8,423.7 L62.6,445.2 L72.3,454.8 L86.2,457.0 L100.1,454.8 L121.5,446.2 L129.0,445.2 L150.4,430.1 L168.6,437.7 L171.8,444.1 L184.7,446.2 L190.0,426.9 L208.2,420.5 L210.4,413.0 L206.1,394.7 L213.6,386.2 L211.5,380.8 L202.9,375.4 L197.5,366.9 L199.7,359.4 L210.4,350.8 L225.4,345.4 L233.9,337.9 L240.4,329.3 L251.1,328.3 L263.9,331.5 L274.6,341.1 L281.1,351.9 L282.1,361.5 L291.8,372.2 L296.0,385.1 L296.0,402.3 L335.7,402.3 L346.4,399.0 L366.7,385.1 L376.3,372.2 L382.8,360.4 L393.5,357.2 L405.3,366.9 L410.6,375.4 L422.4,375.4 L429.9,365.8 L430.9,354.0 L436.3,344.4 L454.5,334.7 L458.8,311.1 L462.0,303.6 L456.6,294.0 L447.0,284.3 L438.4,283.3 L430.9,287.6 L425.6,299.3 L411.7,307.9 L386.0,312.2 L369.9,296.1 L367.8,276.9 L346.4,274.7 L324.9,268.3 L313.2,261.9 L310.0,245.8 L310.0,225.5 L307.8,212.6 L315.3,203.0 L331.4,200.8 L337.8,193.4 L336.7,164.5 L338.9,159.1 L349.6,146.3 L335.7,129.2 L321.7,120.6 L315.3,114.2 L307.8,111.0 L290.7,108.9 L270.3,109.9 L254.3,98.2 L223.2,102.5 L216.8,92.8 L213.6,77.9 L214.7,57.6 L201.8,49.0 L194.3,53.3 L187.9,61.8 L182.5,81.1 L176.1,91.8 L154.7,97.1 L150.4,102.5 L147.2,117.4 L149.4,147.4 L148.3,159.1 L134.4,175.2 L120.4,132.4 L114.0,123.8 L92.6,113.1 Z" fill="none" stroke="#426f56" stroke-width="1.6"/>
+<g fill="#fff" opacity=".85" aria-hidden="true"><path d="M23 112h62a10 10 0 0 0-13-10 15 15 0 0 0-28 0 11 11 0 0 0-21 10Z"/><path d="M396 439h67a10 10 0 0 0-13-10 15 15 0 0 0-28 0 13 13 0 0 0-26 10Z"/></g>
+<g class="place-labels" aria-hidden="true"><text x="74.4" y="213.3">문막</text><text x="40.0" y="361.4">부론</text><text x="233.9" y="173.4">원주</text><text x="272.8" y="88.0">소초</text><text x="148.7" y="441.1">귀래</text><text x="333.5" y="327.2">신림</text></g><g id="geoDots" aria-hidden="true"></g><g id="geoTargets"></g>
+</svg><figcaption class="mapCredit"><a href="https://www.geoboundaries.org/api/current/gbOpen/KOR/ADM2/" target="_blank" rel="noopener">경계: geoBoundaries · City Population</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></figcaption></figure>
+<div class="mainAction"><button type="button" class="primary" id="btnOpenPick" aria-haspopup="dialog">오늘의 점심 정하기</button></div></main>
+<div class="overlay" id="ovPick"><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+<div class="panelHead"><h2 id="pickTitle">오늘의 점심</h2><button type="button" data-dismiss>닫기</button></div>
+<div class="chips" id="pickChips"></div><button type="button" class="primary" id="btnPick">한 곳 뽑기</button><div id="pickResult" aria-live="polite" style="display:none"></div></div></div>
+<div class="overlay" id="ovNearby"><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="nearTitle"><div class="panelHead"><h2 id="nearTitle">가까이 있는 식당</h2><button type="button" data-dismiss>닫기</button></div><div id="nearList"></div></div></div>
+<div class="overlay" id="ovSettings"><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+<div class="panelHead"><h2 id="settingsTitle">설정</h2><button type="button" data-dismiss>닫기</button></div>
+<button id="addFab" class="primary">＋ 식당 추가</button><p id="mapStatus" class="note"></p>
   <section id="secList">
     <h2><span class="bar"></span>식당 목록</h2>
     <div class="filterbar" id="listFilter"></div>
@@ -149,17 +138,16 @@ label.chk{display:flex; align-items:center; gap:8px; font-size:13px; margin:10px
       <button class="small danger" id="btnReset">초기 데이터로 되돌리기</button>
     </div>
     <input type="file" id="fileImport" accept="application/json">
-    <p class="note" id="keyNote"></p>
+    <p class="note">변경 사항은 이 브라우저에만 저장됩니다.</p>
   </section>
 
-  <button id="addFab" class="primary">+ 식당 추가</button>
-</div>
+</div></div>
 
-<div class="overlay" id="ovDetail"><div class="sheet" id="sheetDetail"></div></div>
-<div class="overlay" id="ovForm"><div class="sheet" id="sheetForm"></div></div>
+<div class="overlay" id="ovDetail"><div class="sheet" id="sheetDetail" tabindex="-1" role="dialog" aria-modal="true" aria-label="식당 상세"></div></div>
+<div class="overlay" id="ovForm"><div class="sheet" id="sheetForm" tabindex="-1" role="dialog" aria-modal="true" aria-label="식당 추가"></div></div>
 
 <script>
-/* ===== 지도: Leaflet + OpenStreetMap (무료, API 키 불필요) ===== */
+/* 내장 원주 경계 SVG · 브라우저 로컬 저장 */
 
 const SEED = {
  "restaurants": [
@@ -1105,7 +1093,6 @@ const LSKEY = 'lunchtrip_v1';
 let state = null;
 let pickGenre = '전체';
 let listGenre = '전체';
-let map = null, markers = [], tileLayer = null, tileIdx = 0, tileErrCount = 0;
 let lastPick = null;
 
 function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -1119,21 +1106,6 @@ function visitsOf(rid){ return state.visits.filter(v=>v.restaurantId===rid).sort
 function fmtDate(d){ const y=d.slice(0,4); const m=+d.slice(5,7), day=+d.slice(8,10); return (y==='2026'?'':y+'.')+(m+'/'+day); }
 function twoWeeksAgo(){ const d=new Date(); d.setDate(d.getDate()-14); return d.toISOString().slice(0,10); }
 function colorOf(g){ return GCOLOR[g]||GCOLOR['기타']; }
-
-/* ---- 스플래시 ---- */
-(function(){
-  const sp=document.getElementById('splash');
-  let done=false;
-  function close(){ if(done) return; done=true; sp.classList.add('hide'); setTimeout(()=>sp.remove(),600); }
-  sp.addEventListener('click',close);
-  if(location.hash==='#nosplash'){ sp.remove(); done=true; } else { setTimeout(close,2800); }
-})();
-
-/* ---- 상단 통계 ---- */
-function renderStat(){
-  document.getElementById('statLine').textContent =
-    '원주에서 기록된 '+state.restaurants.length+'곳 · '+state.visits.length+'번의 점심 (2026.6 ~ 2026.12)';
-}
 
 /* ---- 랜덤 뽑기 ---- */
 function renderChips(){
@@ -1168,7 +1140,7 @@ function showPick(r){
   document.getElementById('pickResult').style.display='block';
   document.getElementById('pickResult').innerHTML =
     '<div class="rname"><span class="dot" style="background:'+GCOLOR[r.genreMain]+'"></span>'+esc(r.name)+'</div>'+
-    '<div class="rmeta">'+esc(r.genreMain)+(r.genreDetail&&r.genreDetail!==r.genreMain?' ('+esc(r.genreDetail)+')':'')+'</div>'+
+    '<div class="rmeta">'+esc(r.genreMain)+(r.genreDetail&&r.genreDetail!==r.genreMain&&r.name!=='오늘의 초밥'?' ('+esc(r.genreDetail)+')':'')+'</div>'+
     '<div class="rmeta">'+esc(r.address)+'</div>'+
     '<div class="rmeta">지금까지 '+vs.length+'번 방문'+(vs.length?' · '+vs.map(v=>fmtDate(v.date)).join(', '):'')+'</div>'+
     (r.note?'<div class="rmeta">'+esc(r.note)+'</div>':'')+
@@ -1180,44 +1152,37 @@ function showPick(r){
   };
 }
 
-/* ---- 지도 ---- */
-function initMap(){
-  const fb=document.getElementById('mapFallback'), mapEl=document.getElementById('map');
-  fb.style.display='none'; mapEl.style.display='block';
-  map = L.map('map',{center:[37.295,127.925], zoom:12, minZoom:10});
-  addTileLayer();
-  drawMarkers();
-}
-/* 무료 공개 타일 서버 3종 — 하나가 막히면 다음으로 자동 전환 */
-const TILE_SETS=[
- {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'},
- {url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png', attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 (타일: OSM Germany)'},
- {url:'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', attr:'&copy; OpenStreetMap 기여자 (타일: <a href="https://www.openstreetmap.fr">OpenStreetMap France</a>)'}
-];
-function addTileLayer(){
-  if(tileLayer) map.removeLayer(tileLayer);
-  tileErrCount=0;
-  const t=TILE_SETS[tileIdx];
-  tileLayer=L.tileLayer(t.url,{maxZoom:19, attribution:t.attr}).addTo(map);
-  tileLayer.on('tileerror',()=>{ if(++tileErrCount>10 && tileIdx<TILE_SETS.length-1){ tileIdx++; addTileLayer(); } });
-}
+/* 원주 경계와 식당에 같은 WGS84 → SVG 지역 투영을 사용한다. */
+const PROJ = [127.98281483000005, 37.315132759500045, 906.0485712723562, 1139.2346331163403];
+function project(lat,lng){ const [cx,cy,sx,sy]=PROJ; return [250+(lng-cx)*sx,253+(cy-lat)*sy]; }
+function validPoint(lat,lng){ return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180; }
+function parsePoint(lat,lng){ if(!lat.trim()&&!lng.trim()) return [null,null];
+  const a=lat.trim()?Number(lat):NaN,b=lng.trim()?Number(lng):NaN;
+  if(!validPoint(a,b)) throw new Error('위도와 경도를 모두 올바르게 입력하세요.'); return [a,b]; }
+function svgEl(tag,attrs,parent){ const el=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v); parent.append(el); return el; }
 function drawMarkers(){
-  markers.forEach(m=>map.removeLayer(m)); markers=[];
-  state.restaurants.forEach(r=>{
-    const m=L.circleMarker([r.lat,r.lng],{radius:7, color:'#333', weight:1, fillColor:colorOf(r.genreMain), fillOpacity:1}).addTo(map);
-    m.on('click',()=>openDetail(r.id));
-    markers.push(m);
-  });
-}
-function renderMapList(){
-  const fb=document.getElementById('mapFallback');
-  if(fb.style.display==='none') return;
-  fb.innerHTML='<b>식당 위치 목록</b><br><br>'+state.restaurants.map(r=>
-    '<div style="padding:4px 0; border-bottom:1px solid var(--line);"><span class="dot" style="background:'+colorOf(r.genreMain)+'"></span>'+
-    '<b style="cursor:pointer;" onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</b> — '+esc(r.address)+'</div>').join('');
-}
-function renderLegend(){
-  document.getElementById('legend').innerHTML = GENRES.map(g=>'<span><span class="dot" style="background:'+GCOLOR[g]+'"></span>'+g+'</span>').join('');
+  const dots=document.getElementById('geoDots'), targets=document.getElementById('geoTargets'); dots.replaceChildren(); targets.replaceChildren();
+  const groups=[]; let skipped=0;
+  for(const r of state.restaurants){
+    if(!validPoint(r.lat,r.lng)){skipped++;continue;}
+    const [x,y]=project(r.lat,r.lng); if(x<12||x>488||y<12||y>496){skipped++;continue;}
+    svgEl('circle',{cx:x,cy:y,r:3.5,fill:colorOf(r.genreMain),stroke:'#fff','stroke-width':1.25},dots);
+    let g=groups.find(g=>Math.hypot(g.x-x,g.y-y)<27); if(!g){g={x,y,rows:[]};groups.push(g);} g.rows.push(r);
+  }
+  for(const {x,y,rows} of groups){
+    const title=rows.length===1?rows[0].name:'가까운 식당 '+rows.length+'곳 보기';
+    const g=svgEl('g',{transform:`translate(${x} ${y})`,class:'map-target',tabindex:0,role:'button','aria-label':title},targets);
+    svgEl('title',{},g).textContent=title;
+    svgEl('circle',{r:17,fill:'transparent'},g);
+    if(rows.length>1){
+      svgEl('path',{d:'M0 0v-5',stroke:'#68351f','stroke-width':1.5},g);
+      svgEl('rect',{x:-11,y:-20,width:22,height:15,rx:2,fill:'#984a2c',stroke:'#fff','stroke-width':1,class:'tapFace'},g);
+      svgEl('text',{x:0,y:-9,fill:'#fff','font-size':11,'font-weight':700,'text-anchor':'middle','pointer-events':'none'},g).textContent=rows.length;
+    }else svgEl('circle',{r:6,fill:colorOf(rows[0].genreMain),stroke:'#fff','stroke-width':2,class:'tapFace'},g);
+    function open(){ if(rows.length===1){openDetail(rows[0].id);return;} const list=document.getElementById('nearList'); list.replaceChildren(); for(const r of rows){const button=document.createElement('button');button.className='nearChoice';button.textContent=r.name;button.onclick=()=>openDetail(r.id); list.append(button);} openOverlay('ovNearby'); }
+    g.addEventListener('click',open); g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  }
+  document.getElementById('mapStatus').textContent=skipped?`좌표가 없거나 그림지도 범위 밖인 ${skipped}곳은 아래 목록에서 확인할 수 있습니다.`:'';
 }
 
 /* ---- 목록 ---- */
@@ -1236,7 +1201,7 @@ function renderList(){
    .forEach(r=>{
      const vs=visitsOf(r.id);
      const tr=document.createElement('tr'); tr.className='rowclick';
-     tr.innerHTML='<td>'+esc(r.name)+'</td><td><span class="dot" style="background:'+colorOf(r.genreMain)+'"></span>'+esc(r.genreMain)+'</td>'+
+     tr.innerHTML='<td><button type="button">'+esc(r.name)+'</button></td><td><span class="dot" style="background:'+colorOf(r.genreMain)+'"></span>'+esc(r.genreMain)+'</td>'+
        '<td>'+vs.length+'회</td><td>'+(vs.length?fmtDate(vs[vs.length-1].date):'-')+'</td>';
      tr.onclick=()=>openDetail(r.id); tb.appendChild(tr);
    });
@@ -1254,22 +1219,22 @@ function openDetail(rid){
     '<div class="field"><label>세부</label><input id="dDetail" value="'+esc(r.genreDetail)+'"></div>'+
     '<div class="field"><label>주소</label><input id="dAddr" value="'+esc(r.address)+'"></div>'+
     '<div class="field"><label>개요·메모</label><textarea id="dNote" rows="2">'+esc(r.note)+'</textarea></div>'+
-    '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="dLat" value="'+r.lat+'"></div><div style="flex:1;"><label>경도</label><input id="dLng" value="'+r.lng+'"></div></div>'+
+    '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="dLat" value="'+(r.lat??'')+'"></div><div style="flex:1;"><label>경도</label><input id="dLng" value="'+(r.lng??'')+'"></div></div>'+
     '<h3 style="margin-top:14px; font-size:14px;">방문 기록 ('+vs.length+'회)</h3>'+
     '<div id="dVisits">'+vs.map(v=>'<div class="visititem"><span>'+esc(v.date)+' '+(v.start?esc(v.start)+'~'+esc(v.end):'')+'</span><button class="small danger" onclick="delVisit(\''+v.id+'\')">삭제</button></div>').join('')+'</div>'+
     '<div class="field" style="margin-top:10px; display:flex; gap:8px; align-items:flex-end;"><div><label>방문일 추가</label><input id="dNewDate" type="date"></div><button class="small" onclick="addVisit(\''+rid+'\')">추가</button></div>'+
     '<div class="btnrow"><button class="primary" onclick="saveDetail(\''+rid+'\')">저장</button><button onclick="closeOverlays()">닫기</button><button class="danger" onclick="delRestaurant(\''+rid+'\')">식당 삭제</button></div>';
-  document.getElementById('ovDetail').classList.add('open');
+  openOverlay('ovDetail');
 }
 function saveDetail(rid){
   const r=state.restaurants.find(x=>x.id===rid);
+  let point; try{point=parsePoint(document.getElementById('dLat').value,document.getElementById('dLng').value);}catch(e){alert(e.message);return;}
   r.name=document.getElementById('dName').value.trim()||r.name;
   r.genreMain=document.getElementById('dGenre').value;
   r.genreDetail=document.getElementById('dDetail').value.trim();
   r.address=document.getElementById('dAddr').value.trim();
   r.note=document.getElementById('dNote').value.trim();
-  const la=parseFloat(document.getElementById('dLat').value), ln=parseFloat(document.getElementById('dLng').value);
-  if(isFinite(la)) r.lat=la; if(isFinite(ln)) r.lng=ln;
+  [r.lat,r.lng]=point;
   save(); renderAll(); closeOverlays();
 }
 function addVisit(rid){
@@ -1300,20 +1265,29 @@ function openForm(){
     '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="fLat" type="number" step="any"></div><div style="flex:1;"><label>경도</label><input id="fLng" type="number" step="any"></div></div>'+
     '<div class="field"><label>개요·메모</label><textarea id="fNote" rows="2"></textarea></div>'+
     '<div class="btnrow"><button class="primary" onclick="saveNew()">저장</button><button onclick="closeOverlays()">취소</button></div>'+
-    '<p class="note">좌표는 카카오맵·네이버지도 등에서 장소를 길게 눌러 확인한 값을 입력하세요. 비우면 원주 시내 중심으로 저장됩니다.</p>';
-  document.getElementById('ovForm').classList.add('open');
+    '<p class="note">좌표는 카카오맵·네이버지도 등에서 장소를 길게 눌러 확인한 값을 입력하세요. 비우거나 그림지도 범위를 벗어나면 설정의 목록에만 표시됩니다.</p>';
+  openOverlay('ovForm');
 }
 function saveNew(){
   const name=document.getElementById('fName').value.trim(); if(!name){ alert('식당명을 입력하세요.'); return; }
-  const la=parseFloat(document.getElementById('fLat').value), ln=parseFloat(document.getElementById('fLng').value);
+  let point; try{point=parsePoint(document.getElementById('fLat').value,document.getElementById('fLng').value);}catch(e){alert(e.message);return;}
   state.restaurants.push({ id:uid('r'), name, genreMain:document.getElementById('fGenre').value,
     genreDetail:document.getElementById('fDetail').value.trim(),
     address:document.getElementById('fAddr').value.trim(),
-    lat:isFinite(la)?la:37.295, lng:isFinite(ln)?ln:127.925,
+    lat:point[0], lng:point[1],
     note:document.getElementById('fNote').value.trim() });
   save(); renderAll(); closeOverlays();
 }
-function closeOverlays(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); }
+const panels=[];
+function syncPanels(){
+  const top=panels.at(-1)?.el; document.getElementById('app').inert=!!top;
+  for(const el of document.querySelectorAll('.overlay')) el.classList.toggle('open',el===top);
+  document.body.style.overflow=top?'hidden':'';
+}
+function openOverlay(id){ const el=document.getElementById(id); if(panels.at(-1)?.el!==el) panels.push({el,from:document.activeElement}); syncPanels(); el.firstElementChild.focus(); }
+function closeOverlays(){ const panel=panels.pop(); if(!panel)return; syncPanels();
+  if(panel.from?.isConnected&&!panel.from.closest('.overlay:not(.open)'))panel.from.focus(); else (panels.at(-1)?.el.firstElementChild||document.getElementById('btnSettings')).focus(); }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panels.length){e.preventDefault();closeOverlays();}else if(e.key==='Tab'&&panels.length){const items=[...panels.at(-1).el.querySelectorAll('button:not(:disabled), input:not([type=file]), textarea,select,a[href]')].filter(x=>x.getClientRects().length); if(items.length&&((e.shiftKey&&document.activeElement===items[0])||(!e.shiftKey&&document.activeElement===items.at(-1)))){e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();}}});
 
 /* ---- 데이터 관리 ---- */
 function exportJSON(){
@@ -1321,30 +1295,35 @@ function exportJSON(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='맛집기행_데이터_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
 }
-function renderAll(){ renderStat(); renderChips(); renderFilter(); renderList(); renderMapList(); renderLegend(); if(map) drawMarkers(); }
+function renderAll(){ renderChips(); renderFilter(); renderList(); drawMarkers(); }
 
 load();
+document.getElementById('btnSettings').onclick=()=>openOverlay('ovSettings');
+document.getElementById('btnOpenPick').onclick=()=>openOverlay('ovPick');
+document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=closeOverlays);
 document.getElementById('btnPick').onclick=pick;
 document.getElementById('addFab').onclick=openForm;
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) closeOverlays(); }));
 document.getElementById('btnExport').onclick=exportJSON;
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
 document.getElementById('fileImport').onchange=e=>{
-  const f=e.target.files[0]; if(!f) return;
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
   const rd=new FileReader();
   rd.onload=()=>{ try{ const d=JSON.parse(rd.result);
-    if(!d.restaurants||!d.visits) throw new Error('형식 오류');
-    state=d; save(); renderAll(); alert('가져왔습니다.');
+    const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(x);
+    if(!Array.isArray(d.restaurants)||!Array.isArray(d.visits)||!d.restaurants.every(r=>r&&safeId(r.id)&&typeof r.name==='string'&&GENRES.includes(r.genreMain)&&(validPoint(r.lat,r.lng)||(r.lat===null&&r.lng===null)))||!d.visits.every(v=>v&&safeId(v.id)&&d.restaurants.some(r=>r.id===v.restaurantId)&&typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date))) throw new Error('백업 파일 형식이 올바르지 않습니다.');
+    if(!confirm('현재 브라우저의 기록을 백업 파일로 바꿀까요?')) return;
+    state=d; document.getElementById('chkRecent').checked=!!state.settings?.excludeRecent; save(); renderAll(); alert('가져왔습니다.');
   }catch(err){ alert('가져오기 실패: '+err.message); } };
   rd.readAsText(f);
 };
 document.getElementById('btnReset').onclick=()=>{ if(confirm('모든 변경을 지우고 초기 데이터(41곳/65건)로 되돌릴까요?')){ state=JSON.parse(JSON.stringify(SEED)); save(); renderAll(); } };
 document.getElementById('chkRecent').checked=!!(state.settings&&state.settings.excludeRecent);
 document.getElementById('chkRecent').onchange=e=>{ state.settings=state.settings||{}; state.settings.excludeRecent=e.target.checked; save(); };
-document.getElementById('keyNote').textContent = '지도는 Leaflet + OpenStreetMap 무료 타일(API 키·비용 없음)로 표시됩니다. 타일 서버가 막히면 다른 무료 미러로 자동 전환됩니다.';
-
-initMap();
 renderAll();
+const intro=document.getElementById('splash');
+if(location.hash==='#nosplash'||matchMedia('(prefers-reduced-motion: reduce)').matches)intro.remove();
+else {document.getElementById('app').inert=true;setTimeout(()=>{intro.classList.add('hide');document.getElementById('app').inert=false;setTimeout(()=>intro.remove(),500);},1050);}
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
