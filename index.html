@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>송교수의 맛집기행 in Wonju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#59B4D0; --sky-deep:#47A3C2; --green:#7ABA4E; --green-lt:#8FD163; --land-side:#8F996B;
+  --wood:#B9653B; --wood-dk:#9E532F; --ink:#37302F;
+  --bg:#FFFFFF; --text:#111111; --muted:#555555; --line:#DDDDDD; --soft:#F5F5F5;
+  --kr:#C0392B; --cn:#B7950B; --jp:#2874A6; --we:#7D3C98; --et:#7F8C8D;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:var(--bg); color:var(--text); line-height:1.5;}
+#app{max-width:720px; margin:0 auto; padding:0 16px 60px;}
+
+/* ---------- 스플래시 ---------- */
+#splash{position:fixed; inset:0; z-index:200; background:var(--sky); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:opacity .5s ease;}
+#splash.hide{opacity:0; pointer-events:none;}
+.sp-wrap{text-align:center; color:#fff; padding:24px; animation:spIn .7s ease both;}
+@keyframes spIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.sp-small{font-family:'Do Hyeon',sans-serif; font-size:15px; letter-spacing:6px; opacity:.9;}
+.sp-title1{font-family:'Jua',sans-serif; font-size:34px; margin-top:10px; animation:spUp .6s .15s ease both;}
+.sp-title2{font-family:'Jua',sans-serif; font-size:64px; line-height:1.1; text-shadow:0 3px 0 rgba(0,0,0,.12); animation:spUp .6s .3s ease both;}
+@keyframes spUp{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:none;}}
+.sp-en{display:inline-block; margin-top:12px; font-family:'Do Hyeon',sans-serif; font-size:20px; letter-spacing:3px; background:#fff; color:var(--wood); padding:2px 16px 4px; animation:spUp .6s .45s ease both;}
+.sp-sub{margin-top:18px; font-size:13px; opacity:.92; animation:spUp .6s .6s ease both;}
+.sp-route{margin:22px auto 0; display:block; animation:spUp .6s .7s ease both;}
+.sp-route path{stroke-dasharray:6 7; animation:spDash 1.2s linear infinite;}
+@keyframes spDash{to{stroke-dashoffset:-26;}}
+.sp-pin{animation:spBounce 1.4s ease-in-out infinite;}
+@keyframes spBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.sp-cloud{position:absolute; opacity:.9;}
+.sp-hint{position:absolute; bottom:26px; left:0; right:0; text-align:center; font-size:12px; color:#fff; opacity:.75;}
+
+/* ---------- 헤더 (포스터형) ---------- */
+header.poster{background:var(--sky); color:#fff; margin:0 -16px; padding:26px 20px 22px; text-align:center;}
+header.poster .small{font-family:'Do Hyeon',sans-serif; letter-spacing:5px; font-size:13px; opacity:.9;}
+header.poster h1{font-family:'Jua',sans-serif; font-size:30px; line-height:1.15; margin-top:4px;}
+header.poster h1 .en{display:inline-block; font-family:'Do Hyeon',sans-serif; font-size:16px; background:#fff; color:var(--wood); padding:1px 12px 3px; vertical-align:middle; margin-left:8px;}
+header.poster .sub{font-size:12px; opacity:.92; margin-top:8px;}
+
+section{margin-top:24px; border-top:1px solid var(--line); padding-top:16px;}
+h2{font-family:'Do Hyeon',sans-serif; font-size:17px; font-weight:400; margin-bottom:10px;}
+h2 .bar{display:inline-block; width:5px; height:14px; background:var(--wood); margin-right:7px; vertical-align:-1px;}
+button{font-family:inherit; font-size:14px; border:1px solid var(--ink); background:var(--bg); color:var(--text); border-radius:3px; padding:9px 14px; cursor:pointer;}
+button:active{background:var(--soft);}
+button.primary{background:var(--wood); color:#fff; border-color:var(--wood-dk); font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:1px;}
+button.small{font-size:12px; padding:5px 9px;}
+button.danger{border-color:var(--kr); color:var(--kr);}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.chip{border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:13px; padding:6px 12px; border-radius:3px;}
+.chip.on{background:var(--wood); color:#fff; border-color:var(--wood-dk);}
+.note{font-size:12px; color:var(--muted); margin-top:6px;}
+#pickResult{border:1px solid var(--wood-dk); background:#FDF6F1; padding:14px; margin-top:12px;}
+#pickResult .rname{font-family:'Jua',sans-serif; font-size:22px;}
+#pickResult .rmeta{font-size:13px; color:var(--muted); margin-top:4px;}
+.dot{display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin-right:5px;}
+#map{width:100%; height:440px; border:1px solid var(--wood-dk); background:#EAF6FB;}
+#mapFallback{border:1px solid var(--line); padding:20px 14px; font-size:13px; color:var(--muted);}
+table{width:100%; border-collapse:collapse; font-size:13px;}
+th,td{border-bottom:1px solid var(--line); padding:7px 6px; text-align:left;}
+th{font-weight:600; color:var(--muted); background:var(--soft);}
+tr.rowclick{cursor:pointer;}
+tr.rowclick:hover{background:var(--soft);}
+.filterbar{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:100;}
+.overlay.open{display:flex;}
+.sheet{background:#fff; width:100%; max-width:720px; max-height:88vh; overflow-y:auto; padding:18px 16px 28px; border:1px solid var(--wood-dk);}
+.sheet h3{font-size:16px; margin-bottom:12px;}
+.field{margin-bottom:10px;}
+.field label{display:block; font-size:12px; color:var(--muted); margin-bottom:3px;}
+.field input,.field select,.field textarea{width:100%; font-family:inherit; font-size:14px; border:1px solid var(--line); border-radius:3px; padding:8px; background:#fff; color:var(--text);}
+.btnrow{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;}
+.visititem{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding:6px 2px; font-size:13px;}
+input[type=file]{display:none;}
+.toolbar{display:flex; flex-wrap:wrap; gap:8px;}
+label.chk{display:flex; align-items:center; gap:8px; font-size:13px; margin:10px 0;}
+#addFab{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); width:calc(100% - 32px); max-width:688px;}
+.legend{display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-top:8px;}
+</style>
+</head>
+<body>
+
+<!-- 스플래시 -->
+<div id="splash">
+  <svg class="sp-cloud" style="top:9%;left:8%;" width="86" height="34" viewBox="0 0 86 34"><path d="M20 30a12 12 0 1 1 6-22 14 14 0 0 1 27 3 10 10 0 0 1 13 10 9 9 0 0 1-6 9z" fill="#fff"/></svg>
+  <svg class="sp-cloud" style="top:16%;right:10%;" width="64" height="26" viewBox="0 0 64 26"><path d="M14 24a9 9 0 1 1 5-17 11 11 0 0 1 21 2 8 8 0 0 1 10 8 7 7 0 0 1-5 7z" fill="#fff"/></svg>
+  <div class="sp-wrap">
+    <div class="sp-small">평일 점심 기록 2026</div>
+    <div class="sp-title1">송교수의</div>
+    <div class="sp-title2">맛집기행</div>
+    <div><span class="sp-en">in Wonju</span></div>
+    <div class="sp-sub">원주 지도 위에 기록된 41곳의 점심, 오늘의 한 끼는 무엇일까요</div>
+    <svg class="sp-route" width="260" height="60" viewBox="0 0 260 60">
+      <path d="M10 50 C 70 50, 70 14, 130 14 S 200 46, 250 30" fill="none" stroke="#fff" stroke-width="3"/>
+      <circle cx="10" cy="50" r="4" fill="#fff"/>
+      <g class="sp-pin" transform="translate(130,4)">
+        <path d="M0 12 C -7 2 -5 -6 0 -6 S 7 2 0 12z" fill="#DE3826"/>
+        <circle cx="0" cy="0" r="2.6" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+  <div class="sp-hint">아무 곳이나 눌러 시작하기</div>
+</div>
+
+<div id="app">
+  <header class="poster">
+    <div class="small">평일 점심 기록 2026</div>
+    <h1>송교수의 맛집기행<span class="en">in Wonju</span></h1>
+    <p class="sub" id="statLine"></p>
+  </header>
+
+  <section id="secPick">
+    <h2><span class="bar"></span>오늘의 점심</h2>
+    <div class="chips" id="pickChips"></div>
+    <button class="primary" id="btnPick" style="width:100%;">오늘의 점심 정하기</button>
+    <p class="note">기타(카페·패스트푸드)는 뽑기 후보에서 제외됩니다.</p>
+    <div id="pickResult" style="display:none;"></div>
+  </section>
+
+  <section id="secMap">
+    <h2><span class="bar"></span>원주 맛집 지도</h2>
+    <div id="map"></div>
+    <div id="mapFallback"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section id="secList">
+    <h2><span class="bar"></span>식당 목록</h2>
+    <div class="filterbar" id="listFilter"></div>
+    <div style="overflow-x:auto;"><table id="listTable">
+      <thead><tr><th>식당명</th><th>장르</th><th>방문</th><th>최근 방문</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section id="secData">
+    <h2><span class="bar"></span>데이터 · 설정</h2>
+    <label class="chk"><input type="checkbox" id="chkRecent"> 랜덤 뽑기에서 최근 2주 내 방문한 곳 제외</label>
+    <div class="toolbar">
+      <button class="small" id="btnExport">JSON 내보내기</button>
+      <button class="small" id="btnImport">JSON 가져오기</button>
+      <button class="small danger" id="btnReset">초기 데이터로 되돌리기</button>
+    </div>
+    <input type="file" id="fileImport" accept="application/json">
+    <p class="note" id="keyNote"></p>
+  </section>
+
+  <button id="addFab" class="primary">+ 식당 추가</button>
+</div>
+
+<div class="overlay" id="ovDetail"><div class="sheet" id="sheetDetail"></div></div>
+<div class="overlay" id="ovForm"><div class="sheet" id="sheetForm"></div></div>
+
+<script>
+/* ===== 지도: Leaflet + OpenStreetMap (무료, API 키 불필요) ===== */
+
+const SEED = {
+ "restaurants": [
+  {
+   "id": "r001",
+   "name": "가리왕산약초백숙",
+   "genreMain": "한식",
+   "genreDetail": "한식(백숙)",
+   "address": "원주시 흥업면 매지리 365",
+   "lat": 37.2829167,
+   "lng": 127.909808,
+   "note": ""
+  },
+  {
+   "id": "r002",
+   "name": "매지리대추나무집",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 흥업면 미촌길 7",
+   "lat": 37.2613165,
+   "lng": 127.9035633,
+   "note": ""
+  },
+  {
+   "id": "r003",
+   "name": "바우식당",
+   "genreMain": "한식",
+   "genreDetail": "음식점 추정",
+   "address": "원주시 흥업면 흥업리 사제로 변",
+   "lat": 37.3010908,
+   "lng": 127.9182913,
+   "note": ""
+  },
+  {
+   "id": "r004",
+   "name": "둥지 감자탕",
+   "genreMain": "한식",
+   "genreDetail": "한식(감자탕)",
+   "address": "원주시 흥업면 흥업리 623-1",
+   "lat": 37.3033063,
+   "lng": 127.917247,
+   "note": ""
+  },
+  {
+   "id": "r005",
+   "name": "흥업태기산막국수",
+   "genreMain": "한식",
+   "genreDetail": "막국수",
+   "address": "원주시 흥업면 남원로 111-17",
+   "lat": 37.3068517,
+   "lng": 127.9190229,
+   "note": ""
+  },
+  {
+   "id": "r006",
+   "name": "서곡짬뽕",
+   "genreMain": "중식",
+   "genreDetail": "중식",
+   "address": "원주시 판부면 백운정길 1-2",
+   "lat": 37.2974111,
+   "lng": 127.9374235,
+   "note": ""
+  },
+  {
+   "id": "r007",
+   "name": "금용",
+   "genreMain": "중식",
+   "genreDetail": "중식",
+   "address": "원주시 흥업면 남원로 26",
+   "lat": 37.2985083,
+   "lng": 127.9188924,
+   "note": ""
+  },
+  {
+   "id": "r008",
+   "name": "짬뽕타운",
+   "genreMain": "중식",
+   "genreDetail": "중식",
+   "address": "원주시 흥업면 흥업리 388",
+   "lat": 37.2904243,
+   "lng": 127.9163561,
+   "note": ""
+  },
+  {
+   "id": "r009",
+   "name": "유진손두부",
+   "genreMain": "한식",
+   "genreDetail": "한식(두부)",
+   "address": "원주시 흥업면 매지리 1231-1",
+   "lat": 37.2748496,
+   "lng": 127.9071093,
+   "note": ""
+  },
+  {
+   "id": "r010",
+   "name": "본가영빈관",
+   "genreMain": "중식",
+   "genreDetail": "중식",
+   "address": "원주시 귀래면 북원로 272",
+   "lat": 37.1846542,
+   "lng": 127.883865,
+   "note": ""
+  },
+  {
+   "id": "r011",
+   "name": "큰언니순대국",
+   "genreMain": "한식",
+   "genreDetail": "한식(순대국)",
+   "address": "원주시 흥업면 매지리 1141-17",
+   "lat": 37.2704133,
+   "lng": 127.9058834,
+   "note": ""
+  },
+  {
+   "id": "r012",
+   "name": "동강어죽",
+   "genreMain": "한식",
+   "genreDetail": "한식(어죽)",
+   "address": "원주시 흥업면 매지리 1434",
+   "lat": 37.2836848,
+   "lng": 127.9082675,
+   "note": ""
+  },
+  {
+   "id": "r013",
+   "name": "수가성순두부",
+   "genreMain": "한식",
+   "genreDetail": "한식(순두부)",
+   "address": "원주시 단구동 남원로612번길 1",
+   "lat": 37.3376831,
+   "lng": 127.9517879,
+   "note": ""
+  },
+  {
+   "id": "r014",
+   "name": "덤바위집",
+   "genreMain": "한식",
+   "genreDetail": "한식(닭요리)",
+   "address": "원주시 흥업면 북원로 1187-11",
+   "lat": 37.2574143,
+   "lng": 127.899611,
+   "note": ""
+  },
+  {
+   "id": "r015",
+   "name": "더벤티 원주무실점",
+   "genreMain": "기타",
+   "genreDetail": "카페",
+   "address": "원주시 무실동 1857-1",
+   "lat": 37.337145,
+   "lng": 127.929021,
+   "note": ""
+  },
+  {
+   "id": "r016",
+   "name": "조가네갑오징어 원주점",
+   "genreMain": "한식",
+   "genreDetail": "한식(해산물)",
+   "address": "원주시 판부면 내남송길 변",
+   "lat": 37.3097853,
+   "lng": 127.9432728,
+   "note": ""
+  },
+  {
+   "id": "r017",
+   "name": "삼교리동치미막국수 원주무실점",
+   "genreMain": "한식",
+   "genreDetail": "막국수",
+   "address": "원주시 무실동",
+   "lat": 37.3133276,
+   "lng": 127.9156885,
+   "note": ""
+  },
+  {
+   "id": "r018",
+   "name": "우동 하루",
+   "genreMain": "일식",
+   "genreDetail": "일식(우동)",
+   "address": "원주시 무실동 능라동길 30 1층",
+   "lat": 37.3331838,
+   "lng": 127.9287102,
+   "note": ""
+  },
+  {
+   "id": "r019",
+   "name": "오늘의 초밥",
+   "genreMain": "일식",
+   "genreDetail": "쌀국수",
+   "address": "원주시 무실동 1857-18",
+   "lat": 37.3330268,
+   "lng": 127.9277459,
+   "note": ""
+  },
+  {
+   "id": "r020",
+   "name": "비터&스위트",
+   "genreMain": "양식",
+   "genreDetail": "이탈리안",
+   "address": "원주시 무실동 은행정길 85 1층",
+   "lat": 37.3145632,
+   "lng": 127.9256543,
+   "note": ""
+  },
+  {
+   "id": "r021",
+   "name": "버거킹 원주무실점",
+   "genreMain": "기타",
+   "genreDetail": "패스트푸드",
+   "address": "원주시 무실동 능라동길 61",
+   "lat": 37.3341455,
+   "lng": 127.9314485,
+   "note": ""
+  },
+  {
+   "id": "r022",
+   "name": "춘천 평창 갈비탕",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 흥업면 흥업리 (북원로·사제로 사이)",
+   "lat": 37.3023599,
+   "lng": 127.917581,
+   "note": ""
+  },
+  {
+   "id": "r023",
+   "name": "그린식당",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 흥업면 매지리 1238-4",
+   "lat": 37.2749803,
+   "lng": 127.9071655,
+   "note": ""
+  },
+  {
+   "id": "r024",
+   "name": "서곡리참숯민물장어",
+   "genreMain": "한식",
+   "genreDetail": "한식(장어)",
+   "address": "원주시 판부면 매봉길 16-16",
+   "lat": 37.3200175,
+   "lng": 127.9419031,
+   "note": ""
+  },
+  {
+   "id": "r025",
+   "name": "쏘딜리셔스 (sodelicious)",
+   "genreMain": "양식",
+   "genreDetail": "양식",
+   "address": "원주시 무실동 만대로 196-9",
+   "lat": 37.3318838,
+   "lng": 127.9235362,
+   "note": ""
+  },
+  {
+   "id": "r026",
+   "name": "육대장",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 단계동 407-12",
+   "lat": 37.3438745,
+   "lng": 127.9272091,
+   "note": ""
+  },
+  {
+   "id": "r027",
+   "name": "산쪼메 원주혁신",
+   "genreMain": "일식",
+   "genreDetail": "일식(라멘)",
+   "address": "원주시 판부면 혁신로 37-2",
+   "lat": 37.3236292,
+   "lng": 127.9789491,
+   "note": ""
+  },
+  {
+   "id": "r028",
+   "name": "대동면옥",
+   "genreMain": "한식",
+   "genreDetail": "냉면",
+   "address": "원주시 판부면 내남송길 103",
+   "lat": 37.3099941,
+   "lng": 127.9445833,
+   "note": ""
+  },
+  {
+   "id": "r029",
+   "name": "푸실",
+   "genreMain": "양식",
+   "genreDetail": "퓨전 한식·양식",
+   "address": "원주시 흥업면 자재기길 46-2",
+   "lat": 37.2976905,
+   "lng": 127.9223772,
+   "note": ""
+  },
+  {
+   "id": "r030",
+   "name": "롯데리아 원주흥업점",
+   "genreMain": "기타",
+   "genreDetail": "패스트푸드",
+   "address": "원주시 흥업면 남원로 52-5",
+   "lat": 37.3006436,
+   "lng": 127.9199288,
+   "note": ""
+  },
+  {
+   "id": "r031",
+   "name": "바삭돈까스",
+   "genreMain": "기타",
+   "genreDetail": "돈까스",
+   "address": "원주시 단계동 금불1길 72",
+   "lat": 37.3495069,
+   "lng": 127.9295103,
+   "note": ""
+  },
+  {
+   "id": "r032",
+   "name": "미담한정식",
+   "genreMain": "한식",
+   "genreDetail": "한정식",
+   "address": "원주시 판부면 서곡리 1329",
+   "lat": 37.2910197,
+   "lng": 127.9384048,
+   "note": ""
+  },
+  {
+   "id": "r033",
+   "name": "무실동춘천닭갈비",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 무실동 능라동길 7",
+   "lat": 37.331795,
+   "lng": 127.9264206,
+   "note": ""
+  },
+  {
+   "id": "r034",
+   "name": "토요 회촌농가맛집",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 흥업면 매지리 647-3",
+   "lat": 37.2539746,
+   "lng": 127.9105219,
+   "note": ""
+  },
+  {
+   "id": "r035",
+   "name": "라멘 돈부리 이쿠조",
+   "genreMain": "일식",
+   "genreDetail": "일식(라멘)",
+   "address": "원주시 지정면 가곡리 104",
+   "lat": 37.3732536,
+   "lng": 127.8771278,
+   "note": ""
+  },
+  {
+   "id": "r036",
+   "name": "기와집",
+   "genreMain": "한식",
+   "genreDetail": "음식점",
+   "address": "원주시 흥업면 매지리 북원로 변",
+   "lat": 37.2852806,
+   "lng": 127.9122757,
+   "note": ""
+  },
+  {
+   "id": "r037",
+   "name": "카쿠레가",
+   "genreMain": "일식",
+   "genreDetail": "일식",
+   "address": "원주시 무실동 능라동길 37",
+   "lat": 37.33413,
+   "lng": 127.9289752,
+   "note": ""
+  },
+  {
+   "id": "r038",
+   "name": "프랭크버거",
+   "genreMain": "기타",
+   "genreDetail": "패스트푸드",
+   "address": "원주시 흥업면 흥업리 588-3",
+   "lat": 37.3028619,
+   "lng": 127.9193301,
+   "note": ""
+  },
+  {
+   "id": "r039",
+   "name": "고향한우촌",
+   "genreMain": "한식",
+   "genreDetail": "한식(한우)",
+   "address": "원주시 흥업면 북원로 1819",
+   "lat": 37.3112188,
+   "lng": 127.9157864,
+   "note": ""
+  },
+  {
+   "id": "r040",
+   "name": "미소곰탕",
+   "genreMain": "한식",
+   "genreDetail": "한식(곰탕)",
+   "address": "원주시 반곡관설동 1689-2",
+   "lat": 37.3199096,
+   "lng": 127.9620906,
+   "note": ""
+  },
+  {
+   "id": "r041",
+   "name": "옛골소고기샤브샤브만두",
+   "genreMain": "한식",
+   "genreDetail": "한식",
+   "address": "원주시 문막읍 동화택지길 일대",
+   "lat": 37.3239441,
+   "lng": 127.8303057,
+   "note": ""
+  }
+ ],
+ "visits": [
+  {
+   "id": "v0001",
+   "restaurantId": "r001",
+   "date": "2026-06-01",
+   "start": "12:14:00",
+   "end": "13:00:00",
+   "durationMin": 47
+  },
+  {
+   "id": "v0002",
+   "restaurantId": "r002",
+   "date": "2026-06-02",
+   "start": "12:07:00",
+   "end": "12:51:00",
+   "durationMin": 45
+  },
+  {
+   "id": "v0003",
+   "restaurantId": "r003",
+   "date": "2026-06-05",
+   "start": "12:19:00",
+   "end": "12:52:00",
+   "durationMin": 33
+  },
+  {
+   "id": "v0004",
+   "restaurantId": "r004",
+   "date": "2026-06-10",
+   "start": "12:05:00",
+   "end": "12:50:00",
+   "durationMin": 45
+  },
+  {
+   "id": "v0005",
+   "restaurantId": "r005",
+   "date": "2026-06-15",
+   "start": "12:13:00",
+   "end": "12:55:00",
+   "durationMin": 43
+  },
+  {
+   "id": "v0006",
+   "restaurantId": "r006",
+   "date": "2026-06-16",
+   "start": "12:05:00",
+   "end": "12:48:00",
+   "durationMin": 43
+  },
+  {
+   "id": "v0007",
+   "restaurantId": "r007",
+   "date": "2026-06-17",
+   "start": "12:34:00",
+   "end": "13:26:00",
+   "durationMin": 52
+  },
+  {
+   "id": "v0008",
+   "restaurantId": "r008",
+   "date": "2026-06-24",
+   "start": "11:46:00",
+   "end": "12:58:00",
+   "durationMin": 71
+  },
+  {
+   "id": "v0009",
+   "restaurantId": "r008",
+   "date": "2026-06-26",
+   "start": "12:03:00",
+   "end": "12:35:00",
+   "durationMin": 32
+  },
+  {
+   "id": "v0010",
+   "restaurantId": "r009",
+   "date": "2026-06-30",
+   "start": "12:10:00",
+   "end": "12:48:00",
+   "durationMin": 38
+  },
+  {
+   "id": "v0011",
+   "restaurantId": "r010",
+   "date": "2026-07-02",
+   "start": "12:29:00",
+   "end": "13:24:00",
+   "durationMin": 55
+  },
+  {
+   "id": "v0012",
+   "restaurantId": "r011",
+   "date": "2026-07-06",
+   "start": "12:09:00",
+   "end": "12:47:00",
+   "durationMin": 39
+  },
+  {
+   "id": "v0013",
+   "restaurantId": "r008",
+   "date": "2026-07-10",
+   "start": "12:13:00",
+   "end": "12:48:00",
+   "durationMin": 36
+  },
+  {
+   "id": "v0014",
+   "restaurantId": "r012",
+   "date": "2026-07-14",
+   "start": "12:01:00",
+   "end": "12:54:00",
+   "durationMin": 54
+  },
+  {
+   "id": "v0015",
+   "restaurantId": "r002",
+   "date": "2026-07-16",
+   "start": "12:16:00",
+   "end": "12:57:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0016",
+   "restaurantId": "r013",
+   "date": "2026-07-24",
+   "start": "12:18:00",
+   "end": "13:10:00",
+   "durationMin": 52
+  },
+  {
+   "id": "v0017",
+   "restaurantId": "r007",
+   "date": "2026-07-27",
+   "start": "12:29:00",
+   "end": "13:27:00",
+   "durationMin": 58
+  },
+  {
+   "id": "v0018",
+   "restaurantId": "r014",
+   "date": "2026-08-05",
+   "start": "12:13:00",
+   "end": "13:07:00",
+   "durationMin": 54
+  },
+  {
+   "id": "v0019",
+   "restaurantId": "r015",
+   "date": "2026-08-07",
+   "start": "12:14:00",
+   "end": "13:11:00",
+   "durationMin": 57
+  },
+  {
+   "id": "v0020",
+   "restaurantId": "r016",
+   "date": "2026-08-11",
+   "start": "12:00:00",
+   "end": "13:03:00",
+   "durationMin": 63
+  },
+  {
+   "id": "v0021",
+   "restaurantId": "r007",
+   "date": "2026-08-12",
+   "start": "12:06:00",
+   "end": "13:07:00",
+   "durationMin": 61
+  },
+  {
+   "id": "v0022",
+   "restaurantId": "r017",
+   "date": "2026-08-13",
+   "start": "12:03:00",
+   "end": "12:52:00",
+   "durationMin": 49
+  },
+  {
+   "id": "v0023",
+   "restaurantId": "r018",
+   "date": "2026-08-18",
+   "start": "12:16:00",
+   "end": "12:55:00",
+   "durationMin": 39
+  },
+  {
+   "id": "v0024",
+   "restaurantId": "r008",
+   "date": "2026-08-21",
+   "start": "11:41:00",
+   "end": "12:44:00",
+   "durationMin": 64
+  },
+  {
+   "id": "v0025",
+   "restaurantId": "r012",
+   "date": "2026-08-27",
+   "start": "12:13:00",
+   "end": "13:01:00",
+   "durationMin": 47
+  },
+  {
+   "id": "v0026",
+   "restaurantId": "r019",
+   "date": "2026-08-28",
+   "start": "12:01:00",
+   "end": "12:36:00",
+   "durationMin": 35
+  },
+  {
+   "id": "v0027",
+   "restaurantId": "r007",
+   "date": "2026-09-01",
+   "start": "12:08:00",
+   "end": "12:53:00",
+   "durationMin": 46
+  },
+  {
+   "id": "v0028",
+   "restaurantId": "r020",
+   "date": "2026-09-03",
+   "start": "12:16:00",
+   "end": "13:05:00",
+   "durationMin": 49
+  },
+  {
+   "id": "v0029",
+   "restaurantId": "r008",
+   "date": "2026-09-04",
+   "start": "12:39:00",
+   "end": "13:27:00",
+   "durationMin": 48
+  },
+  {
+   "id": "v0030",
+   "restaurantId": "r021",
+   "date": "2026-09-08",
+   "start": "12:01:00",
+   "end": "13:03:00",
+   "durationMin": 62
+  },
+  {
+   "id": "v0031",
+   "restaurantId": "r022",
+   "date": "2026-09-09",
+   "start": "12:03:00",
+   "end": "12:37:00",
+   "durationMin": 34
+  },
+  {
+   "id": "v0032",
+   "restaurantId": "r023",
+   "date": "2026-09-10",
+   "start": "12:09:00",
+   "end": "13:09:00",
+   "durationMin": 60
+  },
+  {
+   "id": "v0033",
+   "restaurantId": "r024",
+   "date": "2026-09-18",
+   "start": "12:24:00",
+   "end": "12:56:00",
+   "durationMin": 33
+  },
+  {
+   "id": "v0034",
+   "restaurantId": "r007",
+   "date": "2026-09-28",
+   "start": "11:48:00",
+   "end": "12:32:00",
+   "durationMin": 44
+  },
+  {
+   "id": "v0035",
+   "restaurantId": "r025",
+   "date": "2026-09-30",
+   "start": "12:10:00",
+   "end": "13:39:00",
+   "durationMin": 90
+  },
+  {
+   "id": "v0036",
+   "restaurantId": "r006",
+   "date": "2026-10-06",
+   "start": "12:10:00",
+   "end": "13:04:00",
+   "durationMin": 53
+  },
+  {
+   "id": "v0037",
+   "restaurantId": "r021",
+   "date": "2026-10-09",
+   "start": "11:03:00",
+   "end": "11:44:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0038",
+   "restaurantId": "r026",
+   "date": "2026-10-13",
+   "start": "12:14:00",
+   "end": "13:01:00",
+   "durationMin": 47
+  },
+  {
+   "id": "v0039",
+   "restaurantId": "r008",
+   "date": "2026-10-14",
+   "start": "12:04:00",
+   "end": "12:42:00",
+   "durationMin": 38
+  },
+  {
+   "id": "v0040",
+   "restaurantId": "r020",
+   "date": "2026-10-15",
+   "start": "12:08:00",
+   "end": "13:04:00",
+   "durationMin": 56
+  },
+  {
+   "id": "v0041",
+   "restaurantId": "r009",
+   "date": "2026-10-19",
+   "start": "11:58:00",
+   "end": "12:34:00",
+   "durationMin": 35
+  },
+  {
+   "id": "v0042",
+   "restaurantId": "r027",
+   "date": "2026-10-20",
+   "start": "12:20:00",
+   "end": "13:04:00",
+   "durationMin": 44
+  },
+  {
+   "id": "v0043",
+   "restaurantId": "r022",
+   "date": "2026-10-23",
+   "start": "12:13:00",
+   "end": "13:00:00",
+   "durationMin": 46
+  },
+  {
+   "id": "v0044",
+   "restaurantId": "r028",
+   "date": "2026-10-26",
+   "start": "12:11:00",
+   "end": "12:52:00",
+   "durationMin": 40
+  },
+  {
+   "id": "v0045",
+   "restaurantId": "r029",
+   "date": "2026-10-27",
+   "start": "12:03:00",
+   "end": "12:47:00",
+   "durationMin": 44
+  },
+  {
+   "id": "v0046",
+   "restaurantId": "r030",
+   "date": "2026-10-28",
+   "start": "11:55:00",
+   "end": "12:26:00",
+   "durationMin": 30
+  },
+  {
+   "id": "v0047",
+   "restaurantId": "r031",
+   "date": "2026-11-03",
+   "start": "12:21:00",
+   "end": "13:02:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0048",
+   "restaurantId": "r032",
+   "date": "2026-11-04",
+   "start": "12:21:00",
+   "end": "13:05:00",
+   "durationMin": 44
+  },
+  {
+   "id": "v0049",
+   "restaurantId": "r033",
+   "date": "2026-11-05",
+   "start": "12:21:00",
+   "end": "13:14:00",
+   "durationMin": 53
+  },
+  {
+   "id": "v0050",
+   "restaurantId": "r008",
+   "date": "2026-11-06",
+   "start": "11:46:00",
+   "end": "12:39:00",
+   "durationMin": 53
+  },
+  {
+   "id": "v0051",
+   "restaurantId": "r034",
+   "date": "2026-11-11",
+   "start": "11:49:00",
+   "end": "12:35:00",
+   "durationMin": 46
+  },
+  {
+   "id": "v0052",
+   "restaurantId": "r035",
+   "date": "2026-11-12",
+   "start": "11:52:00",
+   "end": "12:36:00",
+   "durationMin": 44
+  },
+  {
+   "id": "v0053",
+   "restaurantId": "r001",
+   "date": "2026-11-13",
+   "start": "13:05:00",
+   "end": "13:57:00",
+   "durationMin": 52
+  },
+  {
+   "id": "v0054",
+   "restaurantId": "r004",
+   "date": "2026-11-16",
+   "start": "12:03:00",
+   "end": "12:41:00",
+   "durationMin": 39
+  },
+  {
+   "id": "v0055",
+   "restaurantId": "r036",
+   "date": "2026-11-18",
+   "start": "11:59:00",
+   "end": "12:40:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0056",
+   "restaurantId": "r037",
+   "date": "2026-11-20",
+   "start": "11:59:00",
+   "end": "12:39:00",
+   "durationMin": 40
+  },
+  {
+   "id": "v0057",
+   "restaurantId": "r009",
+   "date": "2026-11-23",
+   "start": "12:01:00",
+   "end": "12:42:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0058",
+   "restaurantId": "r038",
+   "date": "2026-11-24",
+   "start": "12:06:00",
+   "end": "12:58:00",
+   "durationMin": 52
+  },
+  {
+   "id": "v0059",
+   "restaurantId": "r004",
+   "date": "2026-12-02",
+   "start": "11:50:00",
+   "end": "12:23:00",
+   "durationMin": 32
+  },
+  {
+   "id": "v0060",
+   "restaurantId": "r039",
+   "date": "2026-12-03",
+   "start": "13:01:00",
+   "end": "13:51:00",
+   "durationMin": 50
+  },
+  {
+   "id": "v0061",
+   "restaurantId": "r026",
+   "date": "2026-12-04",
+   "start": "11:57:00",
+   "end": "12:38:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0062",
+   "restaurantId": "r036",
+   "date": "2026-12-10",
+   "start": "11:52:00",
+   "end": "12:31:00",
+   "durationMin": 40
+  },
+  {
+   "id": "v0063",
+   "restaurantId": "r010",
+   "date": "2026-12-11",
+   "start": "11:50:00",
+   "end": "12:38:00",
+   "durationMin": 48
+  },
+  {
+   "id": "v0064",
+   "restaurantId": "r040",
+   "date": "2026-12-15",
+   "start": "11:49:00",
+   "end": "12:30:00",
+   "durationMin": 41
+  },
+  {
+   "id": "v0065",
+   "restaurantId": "r041",
+   "date": "2026-12-16",
+   "start": "12:03:00",
+   "end": "12:52:00",
+   "durationMin": 49
+  }
+ ]
+} ;
+const GENRES = ['한식','중식','일식','양식','기타'];
+const PICKABLE = ['한식','중식','일식','양식'];
+const GCOLOR = {'한식':'#C0392B','중식':'#B7950B','일식':'#2874A6','양식':'#7D3C98','기타':'#7F8C8D'};
+const LSKEY = 'lunchtrip_v1';
+
+let state = null;
+let pickGenre = '전체';
+let listGenre = '전체';
+let map = null, markers = [], tileLayer = null, tileIdx = 0, tileErrCount = 0;
+let lastPick = null;
+
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function load(){
+  try{ const raw = localStorage.getItem(LSKEY); if(raw){ state = JSON.parse(raw); return; } }catch(e){}
+  state = JSON.parse(JSON.stringify(SEED)); save();
+}
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(state)); }catch(e){ alert('저장 실패: '+e.message); } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function visitsOf(rid){ return state.visits.filter(v=>v.restaurantId===rid).sort((a,b)=>a.date<b.date?-1:1); }
+function fmtDate(d){ const y=d.slice(0,4); const m=+d.slice(5,7), day=+d.slice(8,10); return (y==='2026'?'':y+'.')+(m+'/'+day); }
+function twoWeeksAgo(){ const d=new Date(); d.setDate(d.getDate()-14); return d.toISOString().slice(0,10); }
+function colorOf(g){ return GCOLOR[g]||GCOLOR['기타']; }
+
+/* ---- 스플래시 ---- */
+(function(){
+  const sp=document.getElementById('splash');
+  let done=false;
+  function close(){ if(done) return; done=true; sp.classList.add('hide'); setTimeout(()=>sp.remove(),600); }
+  sp.addEventListener('click',close);
+  if(location.hash==='#nosplash'){ sp.remove(); done=true; } else { setTimeout(close,2800); }
+})();
+
+/* ---- 상단 통계 ---- */
+function renderStat(){
+  document.getElementById('statLine').textContent =
+    '원주에서 기록된 '+state.restaurants.length+'곳 · '+state.visits.length+'번의 점심 (2026.6 ~ 2026.12)';
+}
+
+/* ---- 랜덤 뽑기 ---- */
+function renderChips(){
+  const box = document.getElementById('pickChips'); box.innerHTML='';
+  ['전체'].concat(PICKABLE).forEach(g=>{
+    const b=document.createElement('button'); b.className='chip'+(pickGenre===g?' on':''); b.textContent=g;
+    b.onclick=()=>{ pickGenre=g; renderChips(); }; box.appendChild(b);
+  });
+}
+function candidatePool(){
+  let pool = state.restaurants.filter(r=>PICKABLE.includes(r.genreMain));
+  if(pickGenre!=='전체') pool = pool.filter(r=>r.genreMain===pickGenre);
+  if(document.getElementById('chkRecent').checked){
+    const cut = twoWeeksAgo();
+    pool = pool.filter(r=>!visitsOf(r.id).some(v=>v.date>=cut));
+  }
+  return pool;
+}
+function pick(){
+  const pool = candidatePool();
+  const box = document.getElementById('pickResult'); box.style.display='block';
+  if(!pool.length){ lastPick=null; box.innerHTML='<div class="rname">후보가 없습니다</div><div class="rmeta">장르를 바꾸거나 제외 조건을 해제해 보세요.</div>'; return; }
+  const btn=document.getElementById('btnPick'); btn.disabled=true;
+  let n=0; const iv=setInterval(()=>{
+    const t=pool[Math.floor(Math.random()*pool.length)];
+    box.innerHTML='<div class="rname">'+esc(t.name)+'</div><div class="rmeta">선정 중…</div>';
+    if(++n>14){ clearInterval(iv); const r=pool[Math.floor(Math.random()*pool.length)]; lastPick=r; showPick(r); btn.disabled=false; }
+  },80);
+}
+function showPick(r){
+  const vs=visitsOf(r.id);
+  document.getElementById('pickResult').style.display='block';
+  document.getElementById('pickResult').innerHTML =
+    '<div class="rname"><span class="dot" style="background:'+GCOLOR[r.genreMain]+'"></span>'+esc(r.name)+'</div>'+
+    '<div class="rmeta">'+esc(r.genreMain)+(r.genreDetail&&r.genreDetail!==r.genreMain?' ('+esc(r.genreDetail)+')':'')+'</div>'+
+    '<div class="rmeta">'+esc(r.address)+'</div>'+
+    '<div class="rmeta">지금까지 '+vs.length+'번 방문'+(vs.length?' · '+vs.map(v=>fmtDate(v.date)).join(', '):'')+'</div>'+
+    (r.note?'<div class="rmeta">'+esc(r.note)+'</div>':'')+
+    '<div class="btnrow"><button class="small" id="btnRepick">다시 뽑기</button><button class="small primary" id="btnLogToday">오늘 방문 기록으로 저장</button></div>';
+  document.getElementById('btnRepick').onclick=pick;
+  document.getElementById('btnLogToday').onclick=()=>{
+    state.visits.push({id:uid('v'), restaurantId:r.id, date:new Date().toISOString().slice(0,10), start:'', end:'', durationMin:null});
+    save(); renderAll(); showPick(r);
+  };
+}
+
+/* ---- 지도 ---- */
+function initMap(){
+  const fb=document.getElementById('mapFallback'), mapEl=document.getElementById('map');
+  fb.style.display='none'; mapEl.style.display='block';
+  map = L.map('map',{center:[37.295,127.925], zoom:12, minZoom:10});
+  addTileLayer();
+  drawMarkers();
+}
+/* 무료 공개 타일 서버 3종 — 하나가 막히면 다음으로 자동 전환 */
+const TILE_SETS=[
+ {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자'},
+ {url:'https://tile.openstreetmap.de/{z}/{x}/{y}.png', attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 (타일: OSM Germany)'},
+ {url:'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', attr:'&copy; OpenStreetMap 기여자 (타일: <a href="https://www.openstreetmap.fr">OpenStreetMap France</a>)'}
+];
+function addTileLayer(){
+  if(tileLayer) map.removeLayer(tileLayer);
+  tileErrCount=0;
+  const t=TILE_SETS[tileIdx];
+  tileLayer=L.tileLayer(t.url,{maxZoom:19, attribution:t.attr}).addTo(map);
+  tileLayer.on('tileerror',()=>{ if(++tileErrCount>10 && tileIdx<TILE_SETS.length-1){ tileIdx++; addTileLayer(); } });
+}
+function drawMarkers(){
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  state.restaurants.forEach(r=>{
+    const m=L.circleMarker([r.lat,r.lng],{radius:7, color:'#333', weight:1, fillColor:colorOf(r.genreMain), fillOpacity:1}).addTo(map);
+    m.on('click',()=>openDetail(r.id));
+    markers.push(m);
+  });
+}
+function renderMapList(){
+  const fb=document.getElementById('mapFallback');
+  if(fb.style.display==='none') return;
+  fb.innerHTML='<b>식당 위치 목록</b><br><br>'+state.restaurants.map(r=>
+    '<div style="padding:4px 0; border-bottom:1px solid var(--line);"><span class="dot" style="background:'+colorOf(r.genreMain)+'"></span>'+
+    '<b style="cursor:pointer;" onclick="openDetail(\''+r.id+'\')">'+esc(r.name)+'</b> — '+esc(r.address)+'</div>').join('');
+}
+function renderLegend(){
+  document.getElementById('legend').innerHTML = GENRES.map(g=>'<span><span class="dot" style="background:'+GCOLOR[g]+'"></span>'+g+'</span>').join('');
+}
+
+/* ---- 목록 ---- */
+function renderFilter(){
+  const box=document.getElementById('listFilter'); box.innerHTML='';
+  ['전체'].concat(GENRES).forEach(g=>{
+    const b=document.createElement('button'); b.className='chip'+(listGenre===g?' on':''); b.textContent=g;
+    b.onclick=()=>{ listGenre=g; renderList(); }; box.appendChild(b);
+  });
+}
+function renderList(){
+  const tb=document.querySelector('#listTable tbody'); tb.innerHTML='';
+  state.restaurants
+   .filter(r=>listGenre==='전체'||r.genreMain===listGenre)
+   .sort((a,b)=>visitsOf(b.id).length-visitsOf(a.id).length)
+   .forEach(r=>{
+     const vs=visitsOf(r.id);
+     const tr=document.createElement('tr'); tr.className='rowclick';
+     tr.innerHTML='<td>'+esc(r.name)+'</td><td><span class="dot" style="background:'+colorOf(r.genreMain)+'"></span>'+esc(r.genreMain)+'</td>'+
+       '<td>'+vs.length+'회</td><td>'+(vs.length?fmtDate(vs[vs.length-1].date):'-')+'</td>';
+     tr.onclick=()=>openDetail(r.id); tb.appendChild(tr);
+   });
+}
+
+/* ---- 상세 시트 ---- */
+function openDetail(rid){
+  const r=state.restaurants.find(x=>x.id===rid); if(!r) return;
+  const vs=visitsOf(rid);
+  const sh=document.getElementById('sheetDetail');
+  sh.innerHTML=
+    '<h3>'+esc(r.name)+'</h3>'+
+    '<div class="field"><label>식당명</label><input id="dName" value="'+esc(r.name)+'"></div>'+
+    '<div class="field"><label>장르(대분류)</label><select id="dGenre">'+GENRES.map(g=>'<option'+(r.genreMain===g?' selected':'')+'>'+g+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>세부</label><input id="dDetail" value="'+esc(r.genreDetail)+'"></div>'+
+    '<div class="field"><label>주소</label><input id="dAddr" value="'+esc(r.address)+'"></div>'+
+    '<div class="field"><label>개요·메모</label><textarea id="dNote" rows="2">'+esc(r.note)+'</textarea></div>'+
+    '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="dLat" value="'+r.lat+'"></div><div style="flex:1;"><label>경도</label><input id="dLng" value="'+r.lng+'"></div></div>'+
+    '<h3 style="margin-top:14px; font-size:14px;">방문 기록 ('+vs.length+'회)</h3>'+
+    '<div id="dVisits">'+vs.map(v=>'<div class="visititem"><span>'+esc(v.date)+' '+(v.start?esc(v.start)+'~'+esc(v.end):'')+'</span><button class="small danger" onclick="delVisit(\''+v.id+'\')">삭제</button></div>').join('')+'</div>'+
+    '<div class="field" style="margin-top:10px; display:flex; gap:8px; align-items:flex-end;"><div><label>방문일 추가</label><input id="dNewDate" type="date"></div><button class="small" onclick="addVisit(\''+rid+'\')">추가</button></div>'+
+    '<div class="btnrow"><button class="primary" onclick="saveDetail(\''+rid+'\')">저장</button><button onclick="closeOverlays()">닫기</button><button class="danger" onclick="delRestaurant(\''+rid+'\')">식당 삭제</button></div>';
+  document.getElementById('ovDetail').classList.add('open');
+}
+function saveDetail(rid){
+  const r=state.restaurants.find(x=>x.id===rid);
+  r.name=document.getElementById('dName').value.trim()||r.name;
+  r.genreMain=document.getElementById('dGenre').value;
+  r.genreDetail=document.getElementById('dDetail').value.trim();
+  r.address=document.getElementById('dAddr').value.trim();
+  r.note=document.getElementById('dNote').value.trim();
+  const la=parseFloat(document.getElementById('dLat').value), ln=parseFloat(document.getElementById('dLng').value);
+  if(isFinite(la)) r.lat=la; if(isFinite(ln)) r.lng=ln;
+  save(); renderAll(); closeOverlays();
+}
+function addVisit(rid){
+  const d=document.getElementById('dNewDate').value; if(!d) return;
+  state.visits.push({id:uid('v'), restaurantId:rid, date:d, start:'', end:'', durationMin:null});
+  save(); renderAll(); openDetail(rid);
+}
+function delVisit(vid){
+  const v=state.visits.find(x=>x.id===vid); const rid=v?v.restaurantId:null;
+  state.visits=state.visits.filter(x=>x.id!==vid); save(); renderAll();
+  if(rid) openDetail(rid);
+}
+function delRestaurant(rid){
+  if(!confirm('이 식당과 방문 기록을 모두 삭제할까요?')) return;
+  state.restaurants=state.restaurants.filter(r=>r.id!==rid);
+  state.visits=state.visits.filter(v=>v.restaurantId!==rid);
+  save(); renderAll(); closeOverlays();
+}
+
+/* ---- 추가 폼 ---- */
+function openForm(){
+  document.getElementById('sheetForm').innerHTML=
+    '<h3>식당 추가</h3>'+
+    '<div class="field"><label>식당명</label><input id="fName"></div>'+
+    '<div class="field"><label>장르(대분류)</label><select id="fGenre">'+GENRES.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>세부</label><input id="fDetail" placeholder="예: 감자탕, 라멘"></div>'+
+    '<div class="field"><label>주소</label><input id="fAddr"></div>'+
+    '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="fLat" type="number" step="any"></div><div style="flex:1;"><label>경도</label><input id="fLng" type="number" step="any"></div></div>'+
+    '<div class="field"><label>개요·메모</label><textarea id="fNote" rows="2"></textarea></div>'+
+    '<div class="btnrow"><button class="primary" onclick="saveNew()">저장</button><button onclick="closeOverlays()">취소</button></div>'+
+    '<p class="note">좌표는 카카오맵·네이버지도 등에서 장소를 길게 눌러 확인한 값을 입력하세요. 비우면 원주 시내 중심으로 저장됩니다.</p>';
+  document.getElementById('ovForm').classList.add('open');
+}
+function saveNew(){
+  const name=document.getElementById('fName').value.trim(); if(!name){ alert('식당명을 입력하세요.'); return; }
+  const la=parseFloat(document.getElementById('fLat').value), ln=parseFloat(document.getElementById('fLng').value);
+  state.restaurants.push({ id:uid('r'), name, genreMain:document.getElementById('fGenre').value,
+    genreDetail:document.getElementById('fDetail').value.trim(),
+    address:document.getElementById('fAddr').value.trim(),
+    lat:isFinite(la)?la:37.295, lng:isFinite(ln)?ln:127.925,
+    note:document.getElementById('fNote').value.trim() });
+  save(); renderAll(); closeOverlays();
+}
+function closeOverlays(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); }
+
+/* ---- 데이터 관리 ---- */
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='맛집기행_데이터_'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+}
+function renderAll(){ renderStat(); renderChips(); renderFilter(); renderList(); renderMapList(); renderLegend(); if(map) drawMarkers(); }
+
+load();
+document.getElementById('btnPick').onclick=pick;
+document.getElementById('addFab').onclick=openForm;
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) closeOverlays(); }));
+document.getElementById('btnExport').onclick=exportJSON;
+document.getElementById('btnImport').onclick=()=>document.getElementById('fileImport').click();
+document.getElementById('fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result);
+    if(!d.restaurants||!d.visits) throw new Error('형식 오류');
+    state=d; save(); renderAll(); alert('가져왔습니다.');
+  }catch(err){ alert('가져오기 실패: '+err.message); } };
+  rd.readAsText(f);
+};
+document.getElementById('btnReset').onclick=()=>{ if(confirm('모든 변경을 지우고 초기 데이터(41곳/65건)로 되돌릴까요?')){ state=JSON.parse(JSON.stringify(SEED)); save(); renderAll(); } };
+document.getElementById('chkRecent').checked=!!(state.settings&&state.settings.excludeRecent);
+document.getElementById('chkRecent').onchange=e=>{ state.settings=state.settings||{}; state.settings.excludeRecent=e.target.checked; save(); };
+document.getElementById('keyNote').textContent = '지도는 Leaflet + OpenStreetMap 무료 타일(API 키·비용 없음)로 표시됩니다. 타일 서버가 막히면 다른 무료 미러로 자동 전환됩니다.';
+
+initMap();
+renderAll();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
