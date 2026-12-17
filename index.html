@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>송교수의 맛집기행 in Wonju</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -11,10 +11,11 @@
   --sky:#59B4D0; --sky-deep:#47A3C2; --green:#7ABA4E; --green-lt:#8FD163;
   --wood:#B9653B; --wood-dk:#9E532F; --ink:#37302F;
   --bg:#FFFFFF; --text:#111111; --muted:#555555; --line:#DDDDDD; --soft:#F5F5F5;
-  --kr:#C0392B; --cn:#B7950B; --jp:#2874A6; --we:#7D3C98; --ff:#D35400; --et:#7F8C8D;
+  --kr:#C0392B; --cn:#B7950B; --jp:#2874A6; --we:#7D3C98; --ff:#D35400;
 }
 *{box-sizing:border-box; margin:0; padding:0;}
-body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:#eef5ee; color:var(--text); line-height:1.5;}
+html,body{width:100%; height:100%; overflow:hidden; background:var(--sky);}
+body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; color:var(--text); line-height:1.5;}
 
 /* ---------- 스플래시 ---------- */
 #splash{position:fixed; inset:0; z-index:200; background:var(--sky); display:flex; align-items:center; justify-content:center; transition:opacity .5s ease;}
@@ -40,18 +41,24 @@ body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:#ee
   100% { width: 100%; }
 }
 
-/* ---------- 메인 레이아웃 ---------- */
-#app{position:relative; background:var(--sky); margin:0 auto; padding:0; min-height:100svh; max-width:680px; display:flex; flex-direction:column; justify-content:center;}
-#btnSettings{position:absolute; top:14px; right:14px; z-index:3; width:44px; height:44px; display:grid; place-items:center; padding:0; background:transparent; border:0; color:#4b5153; cursor:pointer;}
-#btnSettings:hover{color:#2c3132;}
-#btnSettings:active{background:transparent;}
+/* ---------- 전체 화면 지도 메인 레이아웃 ---------- */
+#app{position:fixed; inset:0; width:100%; height:100dvh; background:var(--sky); overflow:hidden;}
 
-.mapFrame{position:relative; margin:48px 0 0;}
-#map{display:block; width:100%; height:auto; max-height:calc(100svh - 175px); min-height:260px; border:0; background:none; overflow:hidden; touch-action:none; user-select:none; cursor:grab;}
+/* 설정 톱니바퀴 (짙은 회색 + 외곽선 · 그림자 없음) */
+#btnSettings{position:absolute; top:max(14px, env(safe-area-inset-top)); right:max(14px, env(safe-area-inset-right)); z-index:5; width:44px; height:44px; display:grid; place-items:center; padding:0; background:transparent; border:0; cursor:pointer; transition:transform .14s ease;}
+#btnSettings:hover{transform:scale(1.08);}
+#btnSettings:active{background:transparent; transform:scale(.94);}
+#btnSettings svg{width:34px; height:34px; display:block;}
+
+.mapFrame{position:absolute; inset:0; width:100%; height:100%; margin:0;}
+#map{display:block; width:100%; height:100%; border:0; background:none; overflow:hidden; touch-action:none; user-select:none; cursor:grab;}
 #map.dragging{cursor:grabbing;}
 
 /* 박스 없는 일러스트 SVG 줌 컨트롤 */
-.zoomControls{position:absolute; right:10px; bottom:10px; z-index:2; display:flex; flex-direction:column; gap:4px;}
+.zoomControls{position:absolute; right:max(12px, env(safe-area-inset-right)); bottom:max(102px, calc(env(safe-area-inset-bottom) + 94px)); z-index:4; display:flex; flex-direction:column; gap:4px;}
+@media(min-width:640px){
+  .zoomControls{right:20px; bottom:24px;}
+}
 .zoomControls button{width:40px; height:40px; padding:0; display:grid; place-items:center; background:none; border:0; color:#fffdf5; cursor:pointer; transition:transform .14s ease, opacity .18s ease; filter:drop-shadow(0 2px 2px rgba(20,42,46,.28));}
 .zoomControls button:hover:not(:disabled){transform:scale(1.12);}
 .zoomControls button:active:not(:disabled){background:none; transform:scale(.92);}
@@ -88,7 +95,7 @@ body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:#ee
 .map-target:focus-visible .tapFace{stroke:#102d29; stroke-width:3;}
 
 /* 지도 팝업 */
-#mapPopup{position:absolute; z-index:4; width:max-content; max-width:min(235px,calc(100% - 16px)); padding:10px 28px 10px 12px; background:#fffdf5; border:1px solid #62655b; border-radius:3px; color:#27352e; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.16);}
+#mapPopup{position:absolute; z-index:6; width:max-content; max-width:min(235px,calc(100% - 16px)); padding:10px 28px 10px 12px; background:#fffdf5; border:1px solid #62655b; border-radius:3px; color:#27352e; font-size:12px; box-shadow:0 4px 12px rgba(0,0,0,.16);}
 #mapPopupContent{max-height:min(240px,42vh); overflow:auto; overscroll-behavior:contain;}
 #mapPopup article+article{border-top:1px solid #ddd; margin-top:8px; padding-top:8px;}
 #mapPopup .popHead{display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:2px;}
@@ -97,22 +104,23 @@ body{font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif; background:#ee
 #mapPopup .popGenre{font-size:11px; color:#666; margin-bottom:3px;}
 #closeMapPopup{position:absolute; top:2px; right:3px; width:24px; height:26px; padding:0; border:0; background:none; font-size:19px; line-height:1; color:#353535;}
 
-/* 하단 은색 숟가락 메인 버튼 */
-.mainAction{padding:4px 12px 18px; display:flex; justify-content:center; transition:opacity .18s ease;}
-.mainAction.hidden-for-roulette{opacity:0; pointer-events:none;}
-.spoonBtn{background:none; border:0; padding:0; width:min(100%, 400px); cursor:pointer; display:block; transition:transform .16s ease;}
+/* 하단 나무 숟가락 메인 버튼 (지도 위 플로팅) */
+.mainAction{position:absolute; left:50%; bottom:max(14px, env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:4; width:min(calc(100% - 28px), 376px); display:flex; justify-content:center; pointer-events:none; transition:opacity .18s ease;}
+.mainAction.hidden-for-roulette{opacity:0;}
+.spoonBtn{pointer-events:auto; background:none; border:0; padding:0; width:100%; cursor:pointer; display:block; transition:transform .16s ease;}
+.mainAction.hidden-for-roulette .spoonBtn{pointer-events:none;}
 .spoonBtn:hover{transform:translateY(-2px);}
 .spoonBtn:active{background:none; transform:translateY(2px) scale(.985);}
 .spoonBtn:focus-visible{outline:2px dashed #fff; outline-offset:4px; border-radius:40px;}
 .spoonBtn svg{width:100%; height:auto; display:block; overflow:visible;}
-.spoonText{font-family:'Jua',sans-serif; font-size:21px; fill:#26201d; paint-order:stroke; stroke:#ffffff; stroke-width:4.2px; stroke-linejoin:round; letter-spacing:.4px; pointer-events:none;}
+.spoonText{font-family:'Jua',sans-serif; font-size:21px; fill:#fffdf7; paint-order:stroke; stroke:#3d2212; stroke-width:4.4px; stroke-linejoin:round; letter-spacing:.5px; pointer-events:none;}
 
 /* ---------- 공통 컨트롤 ---------- */
 h2{font-family:'Do Hyeon',sans-serif; font-size:17px; font-weight:400; margin-bottom:10px;}
 h2 .bar{display:inline-block; width:5px; height:14px; background:#27272a; margin-right:7px; vertical-align:-1px;}
 button{font-family:inherit; font-size:14px; border:1px solid var(--ink); background:var(--bg); color:var(--text); border-radius:3px; padding:9px 14px; cursor:pointer;}
 button:active{background:var(--soft);}
-button.primary{background:var(--wood); color:#fff; border-color:var(--wood-dk); font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:1px;}
+button.primary{background:#27272a; color:#fff; border-color:#18181b; font-family:'Do Hyeon',sans-serif; font-size:16px; letter-spacing:1px;}
 button.small{font-size:12px; padding:5px 9px;}
 button.danger{border-color:#71717a; color:#3f3f46;}
 button.danger:hover{border-color:#18181b; color:#18181b;}
@@ -120,60 +128,60 @@ button.danger:hover{border-color:#18181b; color:#18181b;}
 .dot{display:inline-block; width:9px; height:9px; border-radius:50%; vertical-align:middle; margin-right:5px;}
 
 /* 통일된 X 닫기 버튼 */
-.iconClose{border:0; background:transparent; padding:0; width:38px; height:38px; display:grid; place-items:center; font-size:26px; line-height:1; color:#34271e; cursor:pointer; transition:color .14s ease;}
-.iconClose:hover{color:#000;}
+.iconClose{border:0; background:transparent; padding:0; width:38px; height:38px; display:grid; place-items:center; font-size:26px; line-height:1; color:#3f3f46; cursor:pointer; transition:color .14s ease;}
+.iconClose:hover{color:#09090b;}
 .iconClose:active{background:transparent; transform:scale(.94);}
 .iconClose[hidden]{display:none;}
 
 /* 박스 없는 텍스트형 장르 필터 */
 .genreTabs{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline;}
-.genreTab{position:relative; background:none; border:0; padding:4px 2px 6px; font-family:'Jua',sans-serif; font-size:21px; line-height:1.15; color:#c2beb8; cursor:pointer; transition:color .16s ease, transform .14s cubic-bezier(.34,1.56,.64,1);}
-.genreTab:hover{color:#8f8981;}
+.genreTab{position:relative; background:none; border:0; padding:4px 2px 6px; font-family:'Jua',sans-serif; font-size:21px; line-height:1.15; color:#b8b8be; cursor:pointer; transition:color .16s ease, transform .14s cubic-bezier(.34,1.56,.64,1);}
+.genreTab:hover{color:#71717a;}
 .genreTab:active{background:none; transform:scale(.92);}
-.genreTab::after{content:""; position:absolute; left:0; right:0; bottom:1px; height:3px; border-radius:99px; background:var(--tab-color, var(--wood)); transform:scaleX(0); opacity:0; transition:transform .18s cubic-bezier(.34,1.56,.64,1), opacity .16s ease;}
-.genreTab.on{color:var(--tab-color, var(--wood)); transform:scale(1.06);}
+.genreTab::after{content:""; position:absolute; left:0; right:0; bottom:1px; height:3px; border-radius:99px; background:var(--tab-color, #18181b); transform:scaleX(0); opacity:0; transition:transform .18s cubic-bezier(.34,1.56,.64,1), opacity .16s ease;}
+.genreTab.on{color:var(--tab-color, #18181b); transform:scale(1.06);}
 .genreTab.on::after{transform:scaleX(1); opacity:1;}
 
-/* ---------- 오늘의 점심 메뉴판(차림표) 중앙 팝업 ---------- */
+/* ---------- 오늘의 점심 메뉴판 중앙 팝업 (무채색 베이스 + 카테고리 컬러 + 검은 뽑기!) ---------- */
 #ovPick,#ovRoulette,#ovConfirm{align-items:center; padding:16px;}
-#ovPick{background:rgba(24,49,51,.36);}
-.menuBoard{width:min(100%, 400px); background:#fffaf0; border:3px solid #694230; border-radius:6px; padding:9px; color:#34271e; max-height:90dvh; overflow-y:auto; box-shadow:0 14px 32px rgba(20,42,46,.28);}
+#ovPick{background:rgba(0,0,0,.42);}
+.menuBoard{width:min(100%, 400px); background:#ffffff; border:3px solid #27272a; border-radius:6px; padding:9px; color:#18181b; max-height:90dvh; overflow-y:auto; box-shadow:0 14px 32px rgba(0,0,0,.24);}
 .menuBoard:focus{outline:none;}
-.menuBoardInner{position:relative; border:1.5px solid #c9aa84; border-radius:3px; padding:18px 18px 22px;}
+.menuBoardInner{position:relative; border:1.5px solid #d4d4d8; border-radius:3px; padding:18px 18px 22px;}
 .menuClose{position:absolute; top:6px; right:6px;}
 .menuHeader{text-align:center; padding:4px 32px 0;}
-.menuHeader h2{font-family:'Jua',sans-serif; font-size:29px; line-height:1.2; color:#34271e; margin:0;}
-.menuRule{border:0; border-top:2px solid #7d4e35; border-bottom:1px solid #d4b895; height:5px; margin:12px 0 16px;}
-.menuSectionLabel{text-align:center; font-family:'Do Hyeon',sans-serif; font-size:12px; letter-spacing:2px; color:#96755b; margin-bottom:10px;}
+.menuHeader h2{font-family:'Jua',sans-serif; font-size:29px; line-height:1.2; color:#18181b; margin:0;}
+.menuRule{border:0; border-top:2px solid #27272a; border-bottom:1px solid #d4d4d8; height:5px; margin:12px 0 16px;}
+.menuSectionLabel{text-align:center; font-family:'Do Hyeon',sans-serif; font-size:12px; letter-spacing:2px; color:#71717a; margin-bottom:10px;}
 
-/* 메뉴판 3x2 격자 카테고리 배열 */
+/* 메뉴판 3x2 격자 카테고리 배열 (각 카테고리 색상 유지) */
 #pickChips{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 6px; justify-items:center; margin-bottom:18px;}
 #pickChips .genreTab{font-size:21px; padding:3px 4px 6px;}
 
-.menuDashed{border:0; border-top:1px dashed #d3b999; margin:0 4px 16px;}
+.menuDashed{border:0; border-top:1px dashed #d4d4d8; margin:0 4px 16px;}
 
-/* 최근 방문 제외 (메뉴판 중앙 정렬 · 겉박스 없음) */
-.excludeBox{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:0 0 18px; padding:2px 0; font-size:14px; color:#34271e; user-select:none;}
-.chkWrap{display:inline-flex; align-items:center; gap:8px; cursor:pointer;}
+/* 방문 제외 (체크박스 바로 옆 기간 선택 · 무채색 · 겉박스 없음) */
+.excludeBox{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:0 0 18px; padding:2px 0; font-size:14px; color:#27272a; user-select:none;}
+.chkWrap{display:inline-flex; align-items:center; cursor:pointer;}
 .chkWrap input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none;}
-.chkVisual{width:19px; height:19px; border-radius:4px; border:1.8px solid #8E563B; background:#fff; display:inline-grid; place-items:center; flex-shrink:0; transition:background .15s ease, border-color .15s ease;}
+.chkVisual{width:19px; height:19px; border-radius:4px; border:1.8px solid #52525b; background:#fff; display:inline-grid; place-items:center; flex-shrink:0; transition:background .15s ease, border-color .15s ease;}
 .chkVisual svg{width:12px; height:12px; stroke:#fff; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.7); transition:opacity .12s ease, transform .12s ease;}
-.chkWrap input:checked + .chkVisual{background:var(--wood); border-color:var(--wood-dk);}
+.chkWrap input:checked + .chkVisual{background:#27272a; border-color:#18181b;}
 .chkWrap input:checked + .chkVisual svg{opacity:1; transform:scale(1);}
-.chkWrap input:focus-visible + .chkVisual{outline:2px solid #694230; outline-offset:2px;}
+.chkWrap input:focus-visible + .chkVisual{outline:2px solid #27272a; outline-offset:2px;}
 .weekSelectWrap{position:relative; display:inline-flex; align-items:center;}
-.weekSelect{appearance:none; -webkit-appearance:none; font-family:'Jua',sans-serif; font-size:16px; color:#984a2c; background:transparent; border:0; border-bottom:2px solid var(--wood); border-radius:0; padding:1px 18px 1px 4px; cursor:pointer; line-height:1.25; outline:none;}
-.weekSelect:focus-visible{border-bottom-color:#34271e;}
-.weekSelectWrap::after{content:'▾'; position:absolute; right:2px; pointer-events:none; font-size:12px; color:#984a2c;}
+.weekSelect{appearance:none; -webkit-appearance:none; font-family:'Jua',sans-serif; font-size:16px; color:#18181b; background:transparent; border:0; border-bottom:2px solid #3f3f46; border-radius:0; padding:1px 18px 1px 4px; cursor:pointer; line-height:1.25; outline:none;}
+.weekSelect:focus-visible{border-bottom-color:#09090b;}
+.weekSelectWrap::after{content:'▾'; position:absolute; right:2px; pointer-events:none; font-size:12px; color:#3f3f46;}
 
-/* 뽑기 텍스트형 버튼 (hover 시 커지지 않음) */
+/* 뽑기 텍스트형 버튼 (검은색 · hover 시 커지지 않음) */
 .pickActionWrap{display:flex; justify-content:center; margin-top:4px;}
 .pickTextBtn{background:none; border:0; padding:6px 20px 4px; display:inline-flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;}
 .pickTextBtn:active{background:none; transform:translateY(1px);}
-.pickMainLabel{display:inline-block; font-family:'Jua',sans-serif; font-size:35px; line-height:1.1; color:#f08a2d; letter-spacing:1.5px; text-shadow:2px 2px 0 #1f1713,-2px 2px 0 #1f1713,2px -2px 0 #1f1713,-2px -2px 0 #1f1713,0 2.4px 0 #1f1713,0 -2.4px 0 #1f1713,2.4px 0 0 #1f1713,-2.4px 0 0 #1f1713,0 4px 0 rgba(31,23,19,.16);}
-.pickSubCount{font-family:'Do Hyeon',sans-serif; font-size:13px; color:#7a5643; letter-spacing:.5px;}
+.pickMainLabel{display:inline-block; font-family:'Jua',sans-serif; font-size:35px; line-height:1.1; color:#18181b; letter-spacing:1.5px; text-shadow:0 2px 0 rgba(0,0,0,.14);}
+.pickSubCount{font-family:'Do Hyeon',sans-serif; font-size:13px; color:#52525b; letter-spacing:.5px;}
 
-#pickResult{border:1px solid var(--wood-dk); background:#FDF6F1; padding:10px 12px; margin-top:12px; font-size:13px; color:#5e2c16; text-align:center;}
+#pickResult{border:1px solid #d4d4d8; background:#f4f4f5; padding:10px 12px; margin-top:12px; font-size:13px; color:#27272a; text-align:center;}
 
 /* ---------- 오버레이 & 시트 (설정/상세/추가: 무채색 테마) ---------- */
 .overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:100;}
@@ -186,8 +194,6 @@ button.danger:hover{border-color:#18181b; color:#18181b;}
 
 /* 설정창 고정 높이 + 내부 리스트 세로 스크롤 + 무채색 */
 #ovSettings .sheet{height:min(76dvh, 620px); display:flex; flex-direction:column; overflow:hidden; padding-bottom:16px;}
-#ovSettings .iconClose,#ovDetail .iconClose,#ovForm .iconClose{color:#3f3f46;}
-#ovSettings .iconClose:hover,#ovDetail .iconClose:hover,#ovForm .iconClose:hover{color:#09090b;}
 #ovSettings button.primary,#ovDetail button.primary,#ovForm button.primary{background:#27272a; border-color:#18181b; color:#ffffff;}
 #ovSettings button.primary:active,#ovDetail button.primary:active,#ovForm button.primary:active{background:#3f3f46;}
 .settingsTools{display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-shrink:0;}
@@ -278,8 +284,11 @@ tr.rowclick:hover{background:#f4f4f5;}
 </div>
 
 <main id="app" aria-label="송교수의 맛집기행 in Wonju">
+  <!-- 짙은 회색 + 외곽선 설정 톱니바퀴 (그림자 없음) -->
   <button type="button" id="btnSettings" aria-haspopup="dialog" aria-label="설정" title="설정">
-    <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10 2h4l.5 2.8 1.7 1 2.7-.9 2 3.5-2.1 1.9v2l2.1 1.9-2 3.5-2.7-.9-1.7 1-.5 2.8h-4l-.5-2.8-1.7-1-2.7.9-2-3.5 2.1-1.9v-2L3.1 8.4l2-3.5 2.7.9 1.7-1ZM12 8a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/></svg>
+    <svg viewBox="-2 -2 28 28" aria-hidden="true">
+      <path fill="#4b5153" stroke="#18181b" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke" fill-rule="evenodd" d="M10 2h4l.5 2.8 1.7 1 2.7-.9 2 3.5-2.1 1.9v2l2.1 1.9-2 3.5-2.7-.9-1.7 1-.5 2.8h-4l-.5-2.8-1.7-1-2.7.9-2-3.5 2.1-1.9v-2L3.1 8.4l2-3.5 2.7.9 1.7-1ZM12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"/>
+    </svg>
   </button>
 
   <figure class="mapFrame">
@@ -427,37 +436,55 @@ tr.rowclick:hover{background:#f4f4f5;}
     </aside>
   </figure>
 
-  <!-- 은색 일러스트 숟가락 버튼 -->
+  <!-- 나무 질감 일러스트 숟가락 버튼 -->
   <div class="mainAction" id="mainAction">
     <button type="button" class="spoonBtn" id="btnOpenPick" aria-haspopup="dialog" aria-label="오늘의 점심 정하기">
       <svg viewBox="0 0 380 100" aria-hidden="true">
         <defs>
-          <linearGradient id="spoonMetal" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#fbfcfd"/>
-            <stop offset="32%" stop-color="#e4ebf0"/>
-            <stop offset="72%" stop-color="#b5c2cc"/>
-            <stop offset="100%" stop-color="#dfe6ec"/>
+          <clipPath id="spoonClip">
+            <path d="M10 50C10 20 28 11 64 11C102 11 114 38 142 38C175 38 290 34 352 33C364 33 370 40 370 50C370 60 364 67 352 67C290 66 175 62 142 62C114 62 102 89 64 89C28 89 10 80 10 50Z"/>
+          </clipPath>
+          <linearGradient id="woodBase" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e2b076"/>
+            <stop offset="32%" stop-color="#c98b4e"/>
+            <stop offset="72%" stop-color="#a56431"/>
+            <stop offset="100%" stop-color="#b9783f"/>
           </linearGradient>
-          <linearGradient id="spoonBowlShade" x1="15%" y1="5%" x2="85%" y2="95%">
-            <stop offset="0%" stop-color="#92a1ae"/>
-            <stop offset="48%" stop-color="#cfd9e1"/>
-            <stop offset="100%" stop-color="#f7f9fb"/>
+          <linearGradient id="woodBowl" x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#7c461f"/>
+            <stop offset="50%" stop-color="#ad6c37"/>
+            <stop offset="100%" stop-color="#dda76d"/>
           </linearGradient>
         </defs>
-        <path d="M10 55C10 25 28 16 64 16C102 16 114 43 142 43C175 43 290 39 352 38C364 38 370 45 370 55C370 65 364 72 352 72C290 71 175 67 142 67C114 67 102 94 64 94C28 94 10 85 10 55Z" fill="rgba(22,49,58,.25)"/>
-        <path d="M10 50C10 20 28 11 64 11C102 11 114 38 142 38C175 38 290 34 352 33C364 33 370 40 370 50C370 60 364 67 352 67C290 66 175 62 142 62C114 62 102 89 64 89C28 89 10 80 10 50Z" fill="url(#spoonMetal)" stroke="#2b2422" stroke-width="2.9" stroke-linejoin="round"/>
-        <ellipse cx="64" cy="50" rx="44" ry="27" fill="url(#spoonBowlShade)" opacity=".92"/>
-        <path d="M22 38C28 22 48 17 78 18" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".92"/>
-        <path d="M44 71C62 75 84 72 98 62" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".72"/>
-        <path d="M150 42C208 41 294 38 352 38" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".86"/>
-        <path d="M352 61C294 60 208 57 150 57" fill="none" stroke="#8595a3" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
-        <text x="248" y="57" text-anchor="middle" class="spoonText">오늘의 점심 정하기</text>
+        <path d="M10 55C10 25 28 16 64 16C102 16 114 43 142 43C175 43 290 39 352 38C364 38 370 45 370 55C370 65 364 72 352 72C290 71 175 67 142 67C114 67 102 94 64 94C28 94 10 85 10 55Z" fill="rgba(22,49,58,.28)"/>
+        <path d="M10 50C10 20 28 11 64 11C102 11 114 38 142 38C175 38 290 34 352 33C364 33 370 40 370 50C370 60 364 67 352 67C290 66 175 62 142 62C114 62 102 89 64 89C28 89 10 80 10 50Z" fill="url(#woodBase)"/>
+        <g clip-path="url(#spoonClip)">
+          <ellipse cx="64" cy="50" rx="44" ry="27" fill="url(#woodBowl)" opacity=".92"/>
+          <g fill="none" stroke="#683816" stroke-linecap="round" opacity=".32">
+            <path d="M14 36C45 26 88 29 126 42C182 44 270 39 366 40" stroke-width="1.5"/>
+            <path d="M18 52C52 46 92 50 134 50C195 51 285 47 368 48" stroke-width="1.8"/>
+            <path d="M16 66C48 74 92 70 132 58C190 57 278 60 364 59" stroke-width="1.5"/>
+            <path d="M38 26C58 22 79 25 94 35" stroke-width="1.2"/>
+            <path d="M36 74C56 79 80 76 96 66" stroke-width="1.2"/>
+            <path d="M166 45C208 42 252 46 296 43" stroke-width="1.1"/>
+            <path d="M214 55C262 58 312 54 352 56" stroke-width="1.1"/>
+          </g>
+          <g fill="none" stroke="#f3cea0" stroke-linecap="round" opacity=".44">
+            <path d="M22 38C28 22 48 17 78 18" stroke-width="2.6"/>
+            <path d="M44 72C62 76 84 73 98 63" stroke-width="1.8"/>
+            <path d="M148 41C208 40 294 37 352 37" stroke-width="2.2"/>
+            <path d="M182 50C236 48 294 51 344 49" stroke-width="1.2" opacity=".6"/>
+          </g>
+          <ellipse cx="338" cy="49" rx="6" ry="2.2" fill="none" stroke="#683816" stroke-width="1.1" opacity=".28"/>
+        </g>
+        <path d="M10 50C10 20 28 11 64 11C102 11 114 38 142 38C175 38 290 34 352 33C364 33 370 40 370 50C370 60 364 67 352 67C290 66 175 62 142 62C114 62 102 89 64 89C28 89 10 80 10 50Z" fill="none" stroke="#362013" stroke-width="2.9" stroke-linejoin="round"/>
+        <text x="246" y="57" text-anchor="middle" class="spoonText">오늘의 점심 정하기</text>
       </svg>
     </button>
   </div>
 </main>
 
-<!-- 오늘의 점심 메뉴판(차림표) 중앙 팝업 -->
+<!-- 오늘의 점심 메뉴판 중앙 팝업 -->
 <div class="overlay" id="ovPick">
   <div class="menuBoard" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
     <div class="menuBoardInner">
@@ -470,10 +497,9 @@ tr.rowclick:hover{background:#f4f4f5;}
       <div class="genreTabs" id="pickChips"></div>
       <hr class="menuDashed" aria-hidden="true">
       <div class="excludeBox">
-        <label class="chkWrap" for="chkExcludeRecent">
+        <label class="chkWrap" for="chkExcludeRecent" aria-label="일정 기간 내 방문한 곳 제외">
           <input type="checkbox" id="chkExcludeRecent">
           <span class="chkVisual" aria-hidden="true"><svg viewBox="0 0 16 16"><polyline points="3 8.5 6.5 12 13 4.5"/></svg></span>
-          <span>최근</span>
         </label>
         <span class="weekSelectWrap">
           <select id="selExcludeWeeks" class="weekSelect" aria-label="제외 기간(주)">
@@ -585,7 +611,7 @@ const WONJU_DISTRICTS = [
 ];
 
 const SEED = {
- "schemaVersion": 3,
+ "schemaVersion": 5,
  "restaurants": [
   {"id":"r001","name":"가리왕산약초백숙","genreMain":"한식","genreDetail":"한식(백숙)","address":"원주시 흥업면 매지리 365","lat":37.2829167,"lng":127.909808,"note":""},
   {"id":"r002","name":"매지리대추나무집","genreMain":"한식","genreDetail":"한식","address":"원주시 흥업면 미촌길 7","lat":37.2613165,"lng":127.9035633,"note":""},
@@ -601,7 +627,6 @@ const SEED = {
   {"id":"r012","name":"동강어죽","genreMain":"한식","genreDetail":"한식(어죽)","address":"원주시 흥업면 매지리 1434","lat":37.2836848,"lng":127.9082675,"note":""},
   {"id":"r013","name":"수가성순두부","genreMain":"한식","genreDetail":"한식(순두부)","address":"원주시 단구동 남원로612번길 1","lat":37.3376831,"lng":127.9517879,"note":""},
   {"id":"r014","name":"덤바위집","genreMain":"한식","genreDetail":"한식(닭요리)","address":"원주시 흥업면 북원로 1187-11","lat":37.2574143,"lng":127.899611,"note":""},
-  {"id":"r015","name":"더벤티 원주무실점","genreMain":"기타","genreDetail":"카페","address":"원주시 무실동 1857-1","lat":37.337145,"lng":127.929021,"note":""},
   {"id":"r016","name":"조가네갑오징어 원주점","genreMain":"한식","genreDetail":"한식(해산물)","address":"원주시 판부면 내남송길 변","lat":37.3097853,"lng":127.9432728,"note":""},
   {"id":"r017","name":"삼교리동치미막국수 원주무실점","genreMain":"한식","genreDetail":"막국수","address":"원주시 무실동","lat":37.3133276,"lng":127.9156885,"note":""},
   {"id":"r018","name":"우동 하루","genreMain":"일식","genreDetail":"일식(우동)","address":"원주시 무실동 능라동길 30 1층","lat":37.3331838,"lng":127.9287102,"note":""},
@@ -628,7 +653,8 @@ const SEED = {
   {"id":"r039","name":"고향한우촌","genreMain":"한식","genreDetail":"한식(한우)","address":"원주시 흥업면 북원로 1819","lat":37.3112188,"lng":127.9157864,"note":""},
   {"id":"r040","name":"미소곰탕","genreMain":"한식","genreDetail":"한식(곰탕)","address":"원주시 반곡관설동 1689-2","lat":37.3199096,"lng":127.9620906,"note":""},
   {"id":"r041","name":"옛골소고기샤브샤브만두","genreMain":"한식","genreDetail":"한식","address":"원주시 문막읍 동화택지길 일대","lat":37.3239441,"lng":127.8303057,"note":""},
-  {"id":"r042","name":"아오야마 식당","genreMain":"일식","genreDetail":"카레","address":"강원특별자치도 원주시 웅비4길 15","lat":37.328538,"lng":127.989484,"note":""}
+  {"id":"r042","name":"아오야마 식당","genreMain":"일식","genreDetail":"카레","address":"강원특별자치도 원주시 웅비4길 15","lat":37.328538,"lng":127.989484,"note":""},
+  {"id":"r043","name":"아비꼬 AK플라자 원주점","genreMain":"일식","genreDetail":"카레","address":"강원특별자치도 원주시 단계동 1123 AK플라자 4층","lat":37.345715,"lng":127.927569,"note":""}
  ],
  "visits": [
   {"id":"v0001","restaurantId":"r001","date":"2026-06-01","start":"12:14:00","end":"13:00:00","durationMin":47},
@@ -649,7 +675,6 @@ const SEED = {
   {"id":"v0016","restaurantId":"r013","date":"2026-07-24","start":"12:18:00","end":"13:10:00","durationMin":52},
   {"id":"v0017","restaurantId":"r007","date":"2026-07-27","start":"12:29:00","end":"13:27:00","durationMin":58},
   {"id":"v0018","restaurantId":"r014","date":"2026-08-05","start":"12:13:00","end":"13:07:00","durationMin":54},
-  {"id":"v0019","restaurantId":"r015","date":"2026-08-07","start":"12:14:00","end":"13:11:00","durationMin":57},
   {"id":"v0020","restaurantId":"r016","date":"2026-08-11","start":"12:00:00","end":"13:03:00","durationMin":63},
   {"id":"v0021","restaurantId":"r007","date":"2026-08-12","start":"12:06:00","end":"13:07:00","durationMin":61},
   {"id":"v0022","restaurantId":"r017","date":"2026-08-13","start":"12:03:00","end":"12:52:00","durationMin":49},
@@ -696,13 +721,14 @@ const SEED = {
   {"id":"v0063","restaurantId":"r010","date":"2026-12-11","start":"11:50:00","end":"12:38:00","durationMin":48},
   {"id":"v0064","restaurantId":"r040","date":"2026-12-15","start":"11:49:00","end":"12:30:00","durationMin":41},
   {"id":"v0065","restaurantId":"r041","date":"2026-12-16","start":"12:03:00","end":"12:52:00","durationMin":49},
-  {"id":"v0066","restaurantId":"r042","date":"2026-12-01","start":"12:02:00","end":"12:48:00","durationMin":46}
+  {"id":"v0066","restaurantId":"r042","date":"2026-12-01","start":"12:02:00","end":"12:48:00","durationMin":46},
+  {"id":"v0067","restaurantId":"r043","date":"2026-12-17","start":"","end":"","durationMin":null}
  ]
 };
 
-const GENRES = ['한식','중식','일식','양식','패스트푸드','기타'];
+const GENRES = ['한식','중식','일식','양식','패스트푸드'];
 const PICKABLE = ['한식','중식','일식','양식','패스트푸드'];
-const GCOLOR = {'전체':'#984a2c','한식':'#C0392B','중식':'#B7950B','일식':'#2874A6','양식':'#7D3C98','패스트푸드':'#D35400','기타':'#5D6D7E'};
+const GCOLOR = {'전체':'#18181b','한식':'#C0392B','중식':'#B7950B','일식':'#2874A6','양식':'#7D3C98','패스트푸드':'#D35400'};
 const LSKEY = 'lunchtrip_v1';
 
 let state = null;
@@ -732,7 +758,7 @@ function visitSummary(r){
   const vs = visitsOf(r.id);
   return `<div>지금까지 ${vs.length}번 방문</div><div>마지막 방문일 : ${vs.length ? fullDate(vs.at(-1).date) : '방문 기록 없음'}</div>`;
 }
-function colorOf(g){ return GCOLOR[g] || GCOLOR['기타']; }
+function colorOf(g){ return GCOLOR[g] || '#52525b'; }
 
 /* 받침 판별: 받침이 없거나 'ㄹ' 받침이면 '로', 그 외 받침이면 '으로' */
 function josaEuro(word){
@@ -783,6 +809,33 @@ function migrateState(){
       if(aoyamaVisit) state.visits.push(JSON.parse(JSON.stringify(aoyamaVisit)));
     }
     state.schemaVersion = 3;
+    changed = true;
+  }
+  if((state.schemaVersion || 1) < 4){
+    if(!state.restaurants.some(r => r.id === 'r043' || r.name === '아비꼬 AK플라자 원주점')){
+      const abiko = SEED.restaurants.find(r => r.id === 'r043');
+      if(abiko) state.restaurants.push(JSON.parse(JSON.stringify(abiko)));
+    }
+    if(!state.visits.some(v => v.id === 'v0067')){
+      const abikoVisit = SEED.visits.find(v => v.id === 'v0067');
+      if(abikoVisit) state.visits.push(JSON.parse(JSON.stringify(abikoVisit)));
+    }
+    state.schemaVersion = 4;
+    changed = true;
+  }
+  if((state.schemaVersion || 1) < 5){
+    const removedIds = new Set(
+      state.restaurants
+        .filter(r => r.id === 'r015' || r.name.includes('더벤티'))
+        .map(r => r.id)
+    );
+    removedIds.add('r015');
+    state.restaurants = state.restaurants.filter(r => !removedIds.has(r.id));
+    state.visits = state.visits.filter(v => v.id !== 'v0019' && !removedIds.has(v.restaurantId));
+    for(const r of state.restaurants){
+      if(!GENRES.includes(r.genreMain)) r.genreMain = '한식';
+    }
+    state.schemaVersion = 5;
     changed = true;
   }
   if(changed) save();
@@ -931,7 +984,7 @@ function pick(){
   if(!pool.length){
     const box = document.getElementById('pickResult');
     box.hidden = false; box.style.display = 'block';
-    box.textContent = '조건에 맞는 후보가 없습니다. 장르를 넓히거나 최근 방문 제외 기간을 줄여 보세요.';
+    box.textContent = '조건에 맞는 후보가 없습니다. 장르를 넓히거나 방문 제외 기간을 줄여 보세요.';
     return;
   }
   closeOverlays();
@@ -1038,7 +1091,7 @@ document.getElementById('btnQuickVisit').addEventListener('click', () => {
   document.getElementById('confirmMsg').textContent = `${fullDate(today)} · 총 ${cnt}번째 방문으로 기록했어요!`;
 });
 
-/* ---- 지도 카메라 · 모바일 핀치/팬/버튼 줌 ---- */
+/* ---- 전체 화면 지도 카메라 · 모바일 핀치/팬/버튼 줌 ---- */
 const mapSvg = document.getElementById('map');
 const mapPopup = document.getElementById('mapPopup');
 const btnZoomIn = document.getElementById('btnZoomIn');
@@ -1046,16 +1099,20 @@ const btnZoomOut = document.getElementById('btnZoomOut');
 const btnZoomReset = document.getElementById('btnZoomReset');
 const districtLabelsEl = document.getElementById('districtLabels');
 
-let camera = { x: 0, y: 0, k: 1 };
+let camera = { cx: 250, cy: 254, k: 1 };
 let popupAnchor = null, popupTrigger = null, suppressClick = false;
 const activePointers = new Map();
 let gesture = null;
 
 function mapMetrics(){
   const rect = mapSvg.getBoundingClientRect();
-  const w = 500 / camera.k, h = 508 / camera.k;
-  const s = Math.min(rect.width / w, rect.height / h) || 1;
-  return { rect, s, left: rect.left + (rect.width - w * s) / 2, top: rect.top + (rect.height - h * s) / 2 };
+  const rw = rect.width || window.innerWidth || 500;
+  const rh = rect.height || window.innerHeight || 508;
+  const baseUnit = Math.max(500 / rw, 508 / rh);
+  const unit = baseUnit / camera.k;
+  const s = 1 / unit;
+  const vw = rw * unit, vh = rh * unit;
+  return { rect, rw, rh, s, unit, vw, vh };
 }
 function closeMapPopup(restore = false){
   mapPopup.hidden = true; popupAnchor = null;
@@ -1065,10 +1122,11 @@ function closeMapPopup(restore = false){
 function positionPopup(){
   if(!popupAnchor) return;
   const [x, y] = popupAnchor;
-  const { s, left, top } = mapMetrics();
+  const { rect, s, vw, vh } = mapMetrics();
+  const vx = camera.cx - vw / 2, vy = camera.cy - vh / 2;
   const frame = mapSvg.parentElement.getBoundingClientRect();
-  const px = left + (x - camera.x) * s - frame.left;
-  const py = top + (y - camera.y) * s - frame.top;
+  const px = (x - vx) * s + rect.left - frame.left;
+  const py = (y - vy) * s + rect.top - frame.top;
   if(px < 0 || py < 0 || px > frame.width || py > frame.height){ closeMapPopup(); return; }
   const width = mapPopup.offsetWidth, height = mapPopup.offsetHeight;
   const target = px + 13 + width <= frame.width - 8 ? px + 13 : px - width - 13;
@@ -1093,9 +1151,19 @@ function showMapPopup(x, y, rows, trigger){
 }
 function applyCamera(){
   camera.k = Math.max(1, Math.min(32, camera.k));
-  camera.x = Math.max(0, Math.min(500 - 500 / camera.k, camera.x));
-  camera.y = Math.max(0, Math.min(508 - 508 / camera.k, camera.y));
-  mapSvg.setAttribute('viewBox', `${camera.x} ${camera.y} ${500 / camera.k} ${508 / camera.k}`);
+  const { vw, vh } = mapMetrics();
+  const padX = camera.k > 1 ? 24 : 0;
+  const padTop = camera.k > 1 ? 24 : 0;
+  const padBot = camera.k > 1 ? 56 : 0;
+
+  if(vw >= 500 + padX * 2) camera.cx = 250;
+  else camera.cx = Math.max(vw / 2 - padX, Math.min(500 + padX - vw / 2, camera.cx));
+
+  if(vh >= 508 + padTop + padBot) camera.cy = 254;
+  else camera.cy = Math.max(vh / 2 - padTop, Math.min(508 + padBot - vh / 2, camera.cy));
+
+  const vx = camera.cx - vw / 2, vy = camera.cy - vh / 2;
+  mapSvg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
   mapSvg.classList.toggle('zoomed', camera.k >= 2.2);
 
   const scaleFactor = 1 / Math.pow(camera.k, 0.88);
@@ -1111,11 +1179,15 @@ function zoomAroundClient(clientX, clientY, nextK){
   const clamped = Math.max(1, Math.min(32, nextK));
   if(Math.abs(clamped - old) < 0.001) return;
   const m = mapMetrics();
-  const dx = (clientX - m.left) / m.s;
-  const dy = (clientY - m.top) / m.s;
-  camera.x += dx * (1 - old / clamped);
-  camera.y += dy * (1 - old / clamped);
+  const vx = camera.cx - m.vw / 2, vy = camera.cy - m.vh / 2;
+  const svgX = vx + (clientX - m.rect.left) * m.unit;
+  const svgY = vy + (clientY - m.rect.top) * m.unit;
   camera.k = clamped;
+  const m2 = mapMetrics();
+  const vx2 = svgX - (clientX - m2.rect.left) * m2.unit;
+  const vy2 = svgY - (clientY - m2.rect.top) * m2.unit;
+  camera.cx = vx2 + m2.vw / 2;
+  camera.cy = vy2 + m2.vh / 2;
   applyCamera();
   closeMapPopup();
   drawMarkers();
@@ -1125,7 +1197,7 @@ function zoomCenter(factor){
   zoomAroundClient(rect.left + rect.width / 2, rect.top + rect.height / 2, camera.k * factor);
 }
 function resetZoom(){
-  camera = { x: 0, y: 0, k: 1 };
+  camera = { cx: 250, cy: 254, k: 1 };
   applyCamera();
   closeMapPopup();
   drawMarkers();
@@ -1147,8 +1219,8 @@ function beginPinch(){
   const d0 = Math.max(10, Math.hypot(p1.x - p2.x, p1.y - p2.y));
   const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
   const m = mapMetrics();
-  const svgX = camera.x + (mx - m.left) / m.s;
-  const svgY = camera.y + (my - m.top) / m.s;
+  const svgX = (camera.cx - m.vw / 2) + (mx - m.rect.left) * m.unit;
+  const svgY = (camera.cy - m.vh / 2) + (my - m.rect.top) * m.unit;
   gesture = { mode: 'pinch', d0, baseK: camera.k, svgX, svgY };
   closeMapPopup();
   suppressClick = true;
@@ -1159,7 +1231,7 @@ mapSvg.addEventListener('pointerdown', e => {
   if(activePointers.size === 2){
     beginPinch();
   }else if(activePointers.size === 1 && camera.k > 1){
-    gesture = { mode: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY, baseX: camera.x, baseY: camera.y, moved: false };
+    gesture = { mode: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY, baseCx: camera.cx, baseCy: camera.cy, moved: false };
   }
 });
 mapSvg.addEventListener('pointermove', e => {
@@ -1172,8 +1244,10 @@ mapSvg.addEventListener('pointermove', e => {
     const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
     camera.k = Math.max(1, Math.min(32, gesture.baseK * (d1 / gesture.d0)));
     const m = mapMetrics();
-    camera.x = gesture.svgX - (mx - m.left) / m.s;
-    camera.y = gesture.svgY - (my - m.top) / m.s;
+    const vx = gesture.svgX - (mx - m.rect.left) * m.unit;
+    const vy = gesture.svgY - (my - m.rect.top) * m.unit;
+    camera.cx = vx + m.vw / 2;
+    camera.cy = vy + m.vh / 2;
     applyCamera();
     drawMarkers();
   }else if(activePointers.size === 1 && gesture?.mode === 'pan' && e.pointerId === gesture.id){
@@ -1185,9 +1259,9 @@ mapSvg.addEventListener('pointermove', e => {
       closeMapPopup();
       mapSvg.classList.add('dragging');
     }
-    const { s } = mapMetrics();
-    camera.x = gesture.baseX - dx / s;
-    camera.y = gesture.baseY - dy / s;
+    const { unit } = mapMetrics();
+    camera.cx = gesture.baseCx - dx * unit;
+    camera.cy = gesture.baseCy - dy * unit;
     applyCamera();
   }
 });
@@ -1197,7 +1271,7 @@ function endPointer(e){
   if(gesture?.mode === 'pinch'){
     if(activePointers.size === 1 && camera.k > 1){
       const [[id, pt]] = [...activePointers.entries()];
-      gesture = { mode: 'pan', id, x: pt.x, y: pt.y, baseX: camera.x, baseY: camera.y, moved: true };
+      gesture = { mode: 'pan', id, x: pt.x, y: pt.y, baseCx: camera.cx, baseCy: camera.cy, moved: true };
     }else if(activePointers.size === 0){
       gesture = null;
       setTimeout(() => { suppressClick = false; }, 80);
@@ -1211,7 +1285,7 @@ function endPointer(e){
 mapSvg.addEventListener('pointerup', endPointer);
 mapSvg.addEventListener('pointercancel', endPointer);
 window.addEventListener('pointerup', endPointer);
-window.addEventListener('resize', positionPopup);
+window.addEventListener('resize', () => { applyCamera(); positionPopup(); });
 
 document.getElementById('closeMapPopup').onclick = () => closeMapPopup(true);
 document.addEventListener('click', e => {
@@ -1227,12 +1301,11 @@ const FOOD_ICONS = {
   '중식':'<path d="M-11 1q1 9 7 9h8q6 0 7-9Z" fill="#faf2df" stroke="#704b35" stroke-width="1.5"/><ellipse cy="0" rx="11" ry="4.7" fill="#edbd62" stroke="#704b35" stroke-width="1.6"/><path d="M-8 0q5-5 9-1t7 0M-5 2q4-4 8 0" fill="none" stroke="#593727" stroke-width="2.2" stroke-linecap="round"/><path d="m1-4 9-6m-6 7 9-5" stroke="#79452e" stroke-width="1.4" stroke-linecap="round"/>',
   '일식':'<rect x="-11" y="-3" width="22" height="13" rx="5" fill="#fff7e5" stroke="#895849" stroke-width="1.4"/><path d="M-12-2q0-6 7-7h10q7 1 7 7-2 4-6 3h-14q-4 0-4-3Z" fill="#e78265" stroke="#ad5443" stroke-width="1.3"/><path d="m-6-7-3 5m8-5-3 5m8-5-3 5m8-4-3 4" stroke="#ffbd99" stroke-width="1.4" stroke-linecap="round"/>',
   '양식':'<path d="M-10-6q10-7 20 0L0 12Z" fill="#f4bf5e" stroke="#a96537" stroke-width="1.5" stroke-linejoin="round"/><path d="M-10-6q10-7 20 0" fill="none" stroke="#ac693b" stroke-width="3.2" stroke-linecap="round"/><path d="M-3-3h.01M4 0h.01M0 5h.01" stroke="#b84531" stroke-width="3.2" stroke-linecap="round"/>',
-  '패스트푸드':'<path d="M-10-1a10 8 0 0 1 20 0Z" fill="#e59a47" stroke="#6d4323" stroke-width="1.4"/><path d="M-10 2q2.5-2 5 0t5 0 5 0 5 0" fill="none" stroke="#5aa144" stroke-width="2.3" stroke-linecap="round"/><rect x="-10" y="3.2" width="20" height="3.2" rx="1.4" fill="#6b341e"/><path d="M-9.5 6.8h19a1 1 0 0 1-1 2.4h-17a1 1 0 0 1-1-2.4Z" fill="#e59a47" stroke="#6d4323" stroke-width="1.3"/><circle cx="-4" cy="-5" r=".8" fill="#fff5d6"/><circle cx="0" cy="-6" r=".8" fill="#fff5d6"/><circle cx="4" cy="-5" r=".8" fill="#fff5d6"/>',
-  '기타':'<path d="M0-9a7 7 0 0 1 7 7c0 4-7 11-7 11S-7 2-7-2a7 7 0 0 1 7-7Z" fill="#6a6e6b"/><circle cy="-2" r="2.5" fill="#fff9e9"/>'
+  '패스트푸드':'<path d="M-10-1a10 8 0 0 1 20 0Z" fill="#e59a47" stroke="#6d4323" stroke-width="1.4"/><path d="M-10 2q2.5-2 5 0t5 0 5 0 5 0" fill="none" stroke="#5aa144" stroke-width="2.3" stroke-linecap="round"/><rect x="-10" y="3.2" width="20" height="3.2" rx="1.4" fill="#6b341e"/><path d="M-9.5 6.8h19a1 1 0 0 1-1 2.4h-17a1 1 0 0 1-1-2.4Z" fill="#e59a47" stroke="#6d4323" stroke-width="1.3"/><circle cx="-4" cy="-5" r=".8" fill="#fff5d6"/><circle cx="0" cy="-6" r=".8" fill="#fff5d6"/><circle cx="4" cy="-5" r=".8" fill="#fff5d6"/>'
 };
 function drawFoodIcon(parent, genre){
   const el = svgEl('g', {'aria-hidden':'true','pointer-events':'none'}, parent);
-  el.innerHTML = FOOD_ICONS[genre] || FOOD_ICONS['기타'];
+  el.innerHTML = FOOD_ICONS[genre] || FOOD_ICONS['한식'];
 }
 function drawMarkers(){
   const dots = document.getElementById('geoDots'), targets = document.getElementById('geoTargets');
@@ -1389,7 +1462,7 @@ function openForm(){
     '<div class="field" style="display:flex; gap:8px;"><div style="flex:1;"><label>위도</label><input id="fLat" type="number" step="any"></div><div style="flex:1;"><label>경도</label><input id="fLng" type="number" step="any"></div></div>'+
     '<div class="field"><label>개요·메모</label><textarea id="fNote" rows="2"></textarea></div>'+
     '<div class="btnrow"><button type="button" class="primary" onclick="saveNew()">저장</button></div>'+
-    '<p class="note">좌표는 카카오맵·네이버지도 등에서 장소를 길게 눌러 확인한 값을 입력하세요. 비우거나 그림지도 범위를 벗어나면 설정의 목록에만 표시됩니다. (카페 등 점심 룰렛에서 뺄 곳은 "기타"로 등록하세요.)</p>';
+    '<p class="note">좌표는 카카오맵·네이버지도 등에서 장소를 길게 눌러 확인한 값을 입력하세요. 비우거나 그림지도 범위를 벗어나면 설정의 목록에만 표시됩니다.</p>';
   openOverlay('ovForm');
 }
 function saveNew(){
@@ -1415,7 +1488,6 @@ function syncPanels(){
   const top = panels.at(-1)?.el;
   document.getElementById('app').inert = !!top;
   for(const el of document.querySelectorAll('.overlay')) el.classList.toggle('open', el === top);
-  document.body.style.overflow = top ? 'hidden' : '';
   mainActionEl.classList.toggle('hidden-for-roulette', top?.id === 'ovRoulette');
 }
 function openOverlay(id){
@@ -1456,8 +1528,8 @@ applyCamera();
 const mz = location.hash.match(/z([\d.]+)/);
 if(mz){
   camera.k = Math.min(32, parseFloat(mz[1]));
-  camera.x = 222.5 - 250 / camera.k;
-  camera.y = 214.9 - 254 / camera.k;
+  camera.cx = 222.5;
+  camera.cy = 214.9;
   applyCamera();
 }
 
